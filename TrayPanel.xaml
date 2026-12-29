@@ -1,0 +1,48 @@
+<Window x:Class="PushToAI.TrayPanel"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="PushToAI" Width="340" Background="{DynamicResource ApplicationBackgroundBrush}" SizeToContent="Height" WindowStyle="None"
+ ResizeMode="NoResize" ShowInTaskbar="False" Topmost="True" ThemeMode="System"
+ UseLayoutRounding="True" FontFamily="Segoe UI Variable Text, Yu Gothic UI" FontSize="15"
+ TextOptions.TextFormattingMode="Display" WindowStartupLocation="Manual">
+ <Window.Resources>
+  <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Foreground" Value="{DynamicResource TextFillColorPrimaryBrush}"/>
+   <Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="HorizontalAlignment" Value="Stretch"/>
+   <Setter Property="Background" Value="Transparent"/>
+   <Setter Property="BorderThickness" Value="0"/>
+   <Setter Property="Padding" Value="14,10"/>
+   <Setter Property="MinHeight" Value="44"/>
+   <Setter Property="FontSize" Value="15"/>
+  </Style>
+  <Style x:Key="Glyph" TargetType="TextBlock">
+   <Setter Property="FontFamily" Value="Segoe Fluent Icons"/>
+   <Setter Property="FontSize" Value="17"/>
+   <Setter Property="Width" Value="32"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+ </Window.Resources>
+ <StackPanel Margin="6">
+  <Grid Margin="14,13,14,12">
+   <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+   <Border x:Name="Badge" Width="40" Height="40" CornerRadius="12" Background="#00796F" VerticalAlignment="Top">
+    <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE720;" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+   </Border>
+   <StackPanel Grid.Column="1" Margin="12,0,0,0">
+    <TextBlock Text="PushToAI" FontSize="18" FontWeight="SemiBold"/>
+    <TextBlock x:Name="Status" Text="Loop120 接続待ち" FontSize="14" Opacity="0.8" TextWrapping="Wrap"/>
+   </StackPanel>
+  </Grid>
+  <TextBlock x:Name="Mode" Margin="14,0,14,12" FontSize="14" TextWrapping="Wrap" Text="2回目の短押しで下書きごと送信"/>
+  <Separator Margin="8,0,8,5"/>
+  <Button x:Name="Pause" AutomationProperties.Name="一時停止または再開">
+   <StackPanel Orientation="Horizontal"><TextBlock x:Name="PauseGlyph" Style="{StaticResource Glyph}" Text="&#xE769;"/><TextBlock x:Name="PauseText" Text="一時停止"/></StackPanel>
+  </Button>
+  <CheckBox x:Name="Suppress" FontSize="15" Margin="16,3,8,5" MinHeight="40" Content="再生キーを抑制" ToolTip="対象アプリが前面の間、他の機器の再生キーにも影響します"/>
+  <Separator Margin="8,4"/>
+  <Button x:Name="Quit" AutomationProperties.Name="PushToAI を終了">
+   <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource Glyph}" Text="&#xE7E8;"/><TextBlock Text="終了"/></StackPanel>
+  </Button>
+ </StackPanel>
+</Window>

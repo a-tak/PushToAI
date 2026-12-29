@@ -1,4 +1,12 @@
-﻿$ErrorActionPreference='Stop'
-$fx="$env:windir\Microsoft.NET\Framework64\v4.0.30319"
-& "$fx\csc.exe" /nologo /platform:x64 /target:winexe /codepage:65001 /optimize+ /r:"$fx\WPF\UIAutomationClient.dll" /r:"$fx\WPF\UIAutomationTypes.dll" /r:"$fx\WPF\WindowsBase.dll" /out:"$PSScriptRoot\PushToAI.exe" "$PSScriptRoot\PushToAI.cs"
-if($LASTEXITCODE){throw 'Build failed'}
+$ErrorActionPreference = 'Stop'
+Push-Location $PSScriptRoot
+try {
+    dotnet publish PushToAI.csproj -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -p:DebugType=None -o bin/publish
+    if ($LASTEXITCODE) { throw 'Publish failed' }
+    $test = Start-Process .\bin\publish\PushToAI.exe -ArgumentList '--selftest' -Wait -PassThru -WindowStyle Hidden
+    if ($test.ExitCode -ne 0) { throw 'Self-test failed' }
+    Copy-Item LICENSE, README.md -Destination bin/publish -Force
+    Write-Host 'Self-test passed. Run bin\publish\PushToAI.exe'
+} finally {
+    Pop-Location
+}
