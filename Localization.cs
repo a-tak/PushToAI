@@ -35,6 +35,23 @@ internal static class L
         key.SetValue("Language", Choices[index]);
         Index = index;
     }
+    internal static bool Aqua
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(Settings);
+                return key?.GetValue("Engine") as string == "Aqua";
+            }
+            catch { return false; }
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(Settings);
+            key.SetValue("Engine", value ? "Aqua" : "Native");
+        }
+    }
     internal static bool AutoSend
     {
         get

@@ -33,14 +33,27 @@ public partial class TrayPanel : Window
     internal event Action LanguageChanged;
     bool isPaused, testing, readingStartup;
 
+    internal bool UseAqua { get; private set; } = L.Aqua;
+    void OnEngine(object sender, System.Windows.Controls.SelectionChangedEventArgs args)
+    {
+        if (Engines.SelectedIndex < 0 || (Engines.SelectedIndex == 1) == UseAqua) return;
+        try { L.Aqua = Engines.SelectedIndex == 1; UseAqua = L.Aqua; }
+        catch { Engines.SelectedIndex = UseAqua ? 1 : 0; MessageBox.Show(L.Get("Error"), "PushToAI"); }
+        RefreshLabels();
+        LanguageChanged?.Invoke();
+    }
     void RefreshLabels()
     {
         Mode.Visibility = testing ? Visibility.Visible : Visibility.Collapsed;
         Mode.Text = testing ? L.Get("Test") : "";
+        EngineLabel.Text = L.Get("Engine");
+        Native.Content = L.Get("Native");
+        System.Windows.Automation.AutomationProperties.SetName(Engines, EngineLabel.Text);
+        AutoSend.ToolTip = L.Get("SendHint");
         AutoSend.Content = L.Get("AutoSend");
         PauseText.Text = L.Get(isPaused ? "Resume" : "Pause");
         Suppress.Content = L.Get("Suppress");
-        Suppress.ToolTip = L.Get("Hint");
+        Suppress.ToolTip = L.Get(UseAqua ? "MediaHint" : "Hint");
         Startup.Content = L.Get("Startup");
         LangLabel.Text = L.Get("Language");
         Automatic.Content = L.Get("Auto");
@@ -83,7 +96,8 @@ public partial class TrayPanel : Window
     void ReadStartup()
     {
         readingStartup = true; try { Startup.IsChecked = L.Startup; Startup.IsEnabled = true; }
-        catch { Startup.IsEnabled = false; } finally { readingStartup = false; }
+        catch { Startup.IsEnabled = false; }
+        finally { readingStartup = false; }
     }
 
     void OnStartup(object sender, RoutedEventArgs args)
@@ -98,6 +112,7 @@ public partial class TrayPanel : Window
         Status.Text = status;
         isPaused = paused;
         testing = dry;
+        Engines.SelectedIndex = UseAqua ? 1 : 0;
         ReadAutoSend();
         Languages.SelectedIndex = L.Index;
         RefreshLabels();

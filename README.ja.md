@@ -10,7 +10,7 @@ Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop
 
 - Windows 11 x64 と [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0)
 - Shokz Loop120 USB アダプター（VID 3511 / PID 2F06）。Bluetooth 直結は対象外です。
-- WindowsApps 配下の Codex または Claude Desktop と、アプリ内の音声入力が使える環境。日本語 UI で検証しています。
+- アプリ標準と自動送信には WindowsApps 配下の Codex または Claude Desktop と、アプリ内の音声入力が使える環境。日本語 UI で検証しています。
 
 [最新版のEXEをダウンロード](https://github.com/a-tak/PushToAI/releases/latest/download/PushToAI.exe) して固定のフォルダーに置いてください。日本語版の対象アプリでは文字起こしまで確認しました。英語版の対象アプリでの実機操作と実際の送信は未検証です。
 
@@ -24,6 +24,17 @@ Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop
 ```
 
 ビルド後にボタン信号と本文の変化をセルフテストします。旧版と通常版は先に終了してください。テスト中は丸ボタンで録音と追記を確認でき、メッセージは送信されません。通常版に切り替えるときはトレイから終了し、同じ EXE を引数なしで起動してください。
+
+## 音声入力の切り替え
+
+トレイの「音声入力」で選びます。選択は再起動後も保持されます。
+
+- **アプリ標準** は Codex または Claude Desktop のマイクボタンを使います。
+- **Aqua Voice** は [Windows 版 Aqua Voice](https://aquavoice.com/guide/getting-started-windows) を先に起動します。起動キーは右 Alt、ハンズフリーは右 Alt＋Space に設定してください。入力欄をクリックしてから丸ボタンを押すと、カーソル位置に入力します。下書きに追記するときは末尾をクリックしてください。
+
+**自動送信は対応する Codex と Claude Desktop のチャット入力欄だけです。** ほかのアプリでは文字入力のみです。Enter キーは送りません。入力中は同じ欄を選択したままにしてください。中断時は Aqua の録音表示を確認し、必要なら右 Alt で終了します。別の音声入力や会議録音との併用は避けてください。
+
+Aqua Voice のキー設定と、開始後に `%APPDATA%\Aqua Voice\logs\main.log` に追記される録音・貼り付けイベントを確認します。ログの保存やクリップボードの読み取りは行いません。ログ形式はバージョンに依存し、完了を確認できない場合は送信しません。音声と文字起こしは Aqua Voice の設定・規約に従って処理されます。
 
 ## トレイメニュー
 
@@ -59,7 +70,7 @@ Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop
 
 .NET 10、WPF の Fluent テーマ、Windows UI Automation を使用します。トレイのアイコンは NotifyIcon で登録します。Loop120 のメディア操作と通話操作の両方の HID 信号を監視します。録音中の通話信号は他の操作でも発生する可能性があります。
 
-録音と文字起こしは対象アプリが行います。PushToAI は変更を判定するため入力欄の本文をメモリ上で読みます。録音や本文をファイルに保存しません。各アプリが音声や送信内容をどう処理するかは、利用先の設定と規約を確認してください。
+録音と文字起こしは選択した音声入力アプリが行います。PushToAI は変更を判定するため入力欄の本文をメモリ上で読みます。録音や本文をファイルに保存しません。各アプリが音声や送信内容をどう処理するかは、利用先の設定と規約を確認してください。
 
 ## ライセンス
 

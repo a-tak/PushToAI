@@ -12,6 +12,17 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 4. Click the chat input, press the round multifunction button briefly, wait for the recording indicator and speak. Press again and leave the chat in front until transcription finishes.
 5. Quit from the tray before launching the EXE without arguments to use your saved preferences. Only one instance can run.
 
+## Choose a dictation engine
+
+Use **Dictation** in the tray. The selection persists across restarts.
+
+- **App default** uses the built-in microphone button in Codex or Claude Desktop.
+- **Aqua Voice** uses [Aqua Voice for Windows](https://aquavoice.com/guide/getting-started-windows). Start Aqua Voice first, keep Right Alt for activation and Right Alt + Space for hands-free mode. Click the input field before pressing the headset button. In other apps, text is inserted at the cursor and PushToAI never sends it. In Claude and Codex, use the chat editor. Check the cursor location before appending to a draft.
+
+Auto-send is restricted to the supported Codex and Claude Desktop chat editors. No Enter key is sent. Keep focus on the same field throughout recording and transcription. If interrupted, check Aqua's indicator and finish manually with Right Alt. Do not start a second dictation or a meeting during recording.
+
+PushToAI checks Aqua's local hotkey configuration and monitors new recording and paste events in `%APPDATA%\Aqua Voice\logs\main.log`. It does not retain the log or use the clipboard. These markers are version-dependent. If confirmation is missing, check the draft before sending manually. Aqua Voice controls how your audio and text are processed.
+
 ## Tray controls
 
 - **Send after transcription** is on by default. Turn it off to leave the transcript in the editor for review. This choice persists across restarts. Test mode always disables sending.
@@ -24,13 +35,13 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 
 ## Compatibility and limitations
 
-Windows 11 x64, Shokz Loop120 (USB 3511:2F06) and the WindowsApps builds of Codex or Claude Desktop are required. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. The full hardware workflow has been tested with Japanese app UIs through transcription, not with English apps or live sending.
+Requires Windows 11 x64 and Shokz Loop120 (USB 3511:2F06). App default and auto-send require the WindowsApps builds of Codex or Claude Desktop. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. The full hardware workflow has been tested with Japanese app UIs through transcription, not with English apps or live sending.
 
 Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after five minutes. Avoid calls and other headset controls during dictation because telephony signals may overlap.
 
 ## Privacy and settings
 
-The target app records, transcribes and sends your speech according to its own settings. PushToAI reads the editor text in memory via Windows UI Automation to check for changes. It does not save audio or drafts. Language and automatic sending preferences use `HKCU\Software\PushToAI`. The optional startup entry is the `PushToAI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+The selected dictation provider records, transcribes and sends your speech according to its own settings. PushToAI reads the editor text in memory via Windows UI Automation to check for changes. It does not save audio or drafts. Engine, language and automatic sending preferences use `HKCU\Software\PushToAI`. The optional startup entry is the `PushToAI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
 ## Build
 

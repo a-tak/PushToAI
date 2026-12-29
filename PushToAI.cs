@@ -16,7 +16,7 @@ using System.Windows.Threading;
 using App = System.Windows.Application;
 namespace PushToAI;
 
-sealed class Controller
+sealed partial class Controller
 {
     [StructLayout(LayoutKind.Sequential)] struct Device { public IntPtr handle; public uint type; }
     [DllImport("user32")] static extern uint GetRawInputDeviceList([Out] Device[] list, ref uint count, int size);
@@ -75,7 +75,7 @@ sealed class Controller
                         {
                             if (n == 3 && b[0] == 2 && b[1] == 0 && b[2] == 0 && armed && !paused)
                             {
-                                var phoneWindow = GetForegroundWindow(); panel.Dispatcher.BeginInvoke((Action)(() => { if (armed && session != null) Push(phoneWindow); }));
+                                var phoneWindow = GetForegroundWindow(); panel.Dispatcher.BeginInvoke((Action)(() => { if (armed && Active) Push(phoneWindow); }));
                             }
                             continue;
                         }
@@ -179,7 +179,7 @@ sealed class Controller
     }
     void Reset(string s, bool warn)
     {
-        armed = false; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
+        armed = false; aqua = null; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
     }
     void Guard()
     {
@@ -222,10 +222,15 @@ sealed class Controller
     }
     async void Push(IntPtr h)
     {
-        if (paused || busy || !phone || !connected || h != GetForegroundWindow() || Target(h) == null) return;
+        if (paused || busy || !phone || !connected || h == IntPtr.Zero || h != GetForegroundWindow() || (!panel.UseAqua && !Active && Target(h) == null)) return;
         long ms = DateTime.UtcNow.Ticks; if (ms - lastPush < 6500000) return; lastPush = ms; busy = true;
         try
         {
+            if (aqua != null || (!Active && panel.UseAqua))
+            {
+                await PushAqua(h);
+                return;
+            }
             if (session == null)
             {
                 owner = h; until = DateTime.UtcNow.AddMinutes(5); session = new View(h);
@@ -295,16 +300,21 @@ sealed class Controller
     void Tick()
     {
         IntPtr h = GetForegroundWindow(); string app = Target(h);
-        bool want = connected && !paused && app != null && panel.Suppress.IsChecked == true;
+        bool want = connected && !paused && (app != null || panel.UseAqua) && panel.Suppress.IsChecked == true;
         if (registered && !want) { UnregisterHotKey(Handle, 91); registered = false; }
         if (want && !registered) registered = RegisterHotKey(Handle, 91, 0, 179);
-        if (session != null && (h != owner || paused || !connected || !phone || DateTime.UtcNow > until))
+        if (Active && (h != owner || paused || !connected || !phone || DateTime.UtcNow > until))
         {
             until = DateTime.MinValue;
             if (!busy) Reset(L.Get("Cancelled"), true);
         }
+        if (aqua != null && armed && !busy)
+        {
+            aqua.Poll();
+            if (aqua.Invalid || aqua.Completed) Reset(L.Get("AquaLog"), true);
+        }
         string status = paused ? L.Get("Paused") : (!connected || !phone) ? L.Get("Wait") : app == null ? L.Get("Idle") : app + L.Get("Ready") + (want && !registered ? L.Get("Conflict") : "");
-        if (session == null && !busy)
+        if (!Active && !busy)
         {
             if (status != lastApp) { Note(status, false); lastApp = status; }
             if (panel.IsVisible) panel.Status.Text = paused ? L.Get("Paused") : connected && phone ? L.Get("Connected") : L.Get("Wait");
@@ -320,7 +330,7 @@ sealed class Controller
         tray.MouseUp += (_, e) =>
         {
             if (e.Button == MouseButtons.Right || e.Button == MouseButtons.Left)
-                panel.Open(state, paused, dry, session != null);
+                panel.Open(state, paused, dry, Active);
         };
         tray.Icon = paused ? pausedIcon : idle; tray.Visible = true;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; timer.Tick += (s, e) => Tick(); timer.Start();
@@ -339,7 +349,7 @@ sealed class Controller
               !Press(new byte[] { 1, 1, 0 }, 3) || Press(new byte[] { 1, 0, 0 }, 3) || Press(new byte[] { 2, 0, 0 }, 3)) Environment.Exit(1);
             if (!CanSend(false, true) || CanSend(false, false) || CanSend(true, true) || CanSend(true, false))
                 Environment.Exit(4);
-            L.Check(); Console.WriteLine("PASS"); return;
+            CheckAquaTargets(); AquaVoice.Check(); L.Check(); Console.WriteLine("PASS"); return;
         }
         if (args.Contains("--inspect")) { Inspect(); return; }
         bool fresh;

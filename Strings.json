@@ -142,5 +142,41 @@
   "KeepDraft": {
     "ja": " 送信せず下書きに残します",
     "en": " · Keeping draft"
+  },
+  "Engine": {
+    "ja": "音声入力",
+    "en": "Dictation"
+  },
+  "Native": {
+    "ja": "アプリ標準",
+    "en": "App default"
+  },
+  "AquaMissing": {
+    "ja": "Aqua Voice を起動してください",
+    "en": "Open Aqua Voice first."
+  },
+  "AquaKeys": {
+    "ja": "Aqua Voice の右Alt・右Alt＋Space設定を確認してください",
+    "en": "Check Aqua Voice shortcuts (Right Alt and Right Alt + Space)."
+  },
+  "AquaLog": {
+    "ja": "Aqua Voice の状態を確認できません。録音表示を確認してください",
+    "en": "Check Aqua Voice recording status. Nothing sent."
+  },
+  "KeyBusy": {
+    "ja": "修飾キーとスペースを離してください",
+    "en": "Release modifier keys and Space."
+  },
+  "AquaFocus": {
+    "ja": "チャット入力欄をクリックしてください",
+    "en": "Click the chat input first."
+  },
+  "SendHint": {
+    "ja": "自動送信は Claude と Codex のチャット欄のみです。",
+    "en": "Auto-send only works in Claude and Codex chat inputs."
+  },
+  "MediaHint": {
+    "ja": "Aqua Voice 使用時は他のアプリやキーボードの再生キーにも影響します。",
+    "en": "In Aqua Voice mode this affects play/pause on other devices and in other apps."
   }
 }
