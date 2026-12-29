@@ -40,7 +40,7 @@ sealed partial class Controller
                 before = session.Text();
             }
             Guard();
-            aqua.Press(false);
+            aqua.Press(false, Guard);
             Note("Aqua Voice" + L.Get("Starting"), false);
             for (int i = 0; i < 36; i++)
             {
@@ -63,7 +63,7 @@ sealed partial class Controller
         Guard();
         aqua.Poll();
         if (!aqua.Started || aqua.Invalid || aqua.Completed) throw new Exception(L.Get("AquaLog"));
-        aqua.Press(true);
+        aqua.Press(true, Guard);
         // No chat view is created for other apps. Never send Enter or click a button there.
         if (session == null || (!dry && !L.AutoSend))
         {

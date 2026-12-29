@@ -1,8 +1,6 @@
 using System;
 using System.Diagnostics;
 using System.IO;
-using System.Linq;
-using System.Runtime.InteropServices;
 using System.Text;
 using System.Text.Json;
 
@@ -26,17 +24,20 @@ internal sealed class AquaVoice
         var processes = Process.GetProcessesByName("Aqua Voice");
         foreach (var p in processes) p.Dispose();
         if (processes.Length == 0) throw new Exception(L.Get("AquaMissing"));
+        var shortcuts = ReadShortcuts();
+        try { return new AquaVoice { shortcuts = shortcuts, offset = new FileInfo(Log).Length }; }
+        catch { throw new Exception(L.Get("AquaLog")); }
+    }
+
+    AquaShortcuts shortcuts;
+    internal static AquaShortcuts ReadShortcuts()
+    {
         try
         {
             using var doc = JsonDocument.Parse(File.ReadAllBytes(Path.Combine(Folder, "settings.json")));
-            var bindings = doc.RootElement.GetProperty("hotkeys");
-            bool Has(string action, string keys) => bindings.EnumerateArray().Any(k =>
-                k.GetProperty("action").GetString() == action && k.GetProperty("keys").GetString() == keys);
-            if (!Has("activate", "AltRight") || !Has("lock", "AltRight+Space")) throw new InvalidDataException();
+            return AquaShortcuts.Parse(doc.RootElement);
         }
         catch { throw new Exception(L.Get("AquaKeys")); }
-        try { return new AquaVoice { offset = new FileInfo(Log).Length }; }
-        catch { throw new Exception(L.Get("AquaLog")); }
     }
 
     internal void Poll()
@@ -68,33 +69,16 @@ internal sealed class AquaVoice
         if (line.Contains("(IPCFloating)") && line.Contains("PASTE_ACK received") && Completed && !Invalid) Pasted = true;
     }
 
-    // x64 INPUT with a KEYBDINPUT union at byte 8.
-    [StructLayout(LayoutKind.Explicit, Size = 40)]
-    struct Input
+    internal void Press(bool stop, Action guard)
     {
-        [FieldOffset(0)] public uint type;
-        [FieldOffset(8)] public ushort vk;
-        [FieldOffset(10)] public ushort scan;
-        [FieldOffset(12)] public uint flags;
-    }
-    [DllImport("user32.dll")] static extern uint SendInput(uint count, Input[] inputs, int size);
-    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int key);
-    static Input Alt(bool up) => new() { type = 1, vk = 0xA5, scan = 0x38, flags = up ? 3u : 1u };
-    static Input Space(bool up) => new() { type = 1, vk = 0x20, scan = 0x39, flags = up ? 2u : 0u };
-    internal void Press(bool stop)
-    {
-        if (new[] { 16, 17, 18, 32, 91, 92 }.Any(key => GetAsyncKeyState(key) < 0)) throw new Exception(L.Get("KeyBusy"));
-        Input[] keys = stop ? [Alt(false), Alt(true)] : [Alt(false), Space(false), Space(true), Alt(true)];
+        if (ReadShortcuts() != shortcuts) throw new Exception(L.Get("AquaKeys"));
+        guard();
+        shortcuts.Press(stop);
         Stopping = stop;
-        uint count = SendInput((uint)keys.Length, keys, 40);
-        if (count != keys.Length)
-        {
-            if (count > 0) SendInput(2, [Space(true), Alt(true)], 40);
-            throw new Exception(L.Get("AquaKeys"));
-        }
     }
     internal static void Check()
     {
+        AquaShortcuts.Check();
         const string start = "(DictationOrchestrator) dictation.start_accepted", end = "(DictationOrchestrator) dictation.completed", paste = "(IPCFloating) PASTE_ACK received";
         var a = new AquaVoice();
         a.Observe(start); a.Observe(paste);

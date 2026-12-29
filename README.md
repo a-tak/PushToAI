@@ -16,12 +16,14 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 
 On first launch, **Dictation** is set to **App default**, even if Aqua Voice is installed. Choose **Aqua Voice** in the tray to opt in. Restarts and updates preserve your choice.
 
-- **App default** uses the built-in microphone button in Codex or Claude Desktop.
-- **Aqua Voice** uses [Aqua Voice for Windows](https://aquavoice.com/guide/getting-started-windows). Start Aqua Voice first, keep Right Alt for activation and Right Alt + Space for hands-free mode. Click the input field before pressing the headset button. In other apps, text is inserted at the cursor and PushToAI never sends it. In Claude and Codex, use the chat editor. Check the cursor location before appending to a draft.
+- **App default** operates the microphone and stop buttons in Codex or Claude Desktop directly. Changing either app’s dictation shortcut requires no setup in PushToAI.
+- **Aqua Voice** uses [Aqua Voice for Windows](https://aquavoice.com/guide/getting-started-windows). Start Aqua Voice first. PushToAI detects its shortcuts automatically. Click the input field before pressing the headset button. In other apps, text is inserted at the cursor and PushToAI never sends it. In Claude and Codex, use the chat editor. Check the cursor location before appending to a draft.
 
-Auto-send is restricted to the supported Codex and Claude Desktop chat editors. No Enter key is sent. Keep focus on the same field throughout recording and transcription. If interrupted, check Aqua's indicator and finish manually with Right Alt. Do not start a second dictation or a meeting during recording.
+Auto-send is restricted to the supported Codex and Claude Desktop chat editors. No Enter key is sent. Keep focus on the same field throughout recording and transcription. If interrupted, check Aqua's indicator and finish manually with your activation shortcut. Do not start a second dictation or a meeting during recording.
 
-PushToAI checks Aqua's local hotkey configuration and monitors new recording and paste events in `%APPDATA%\Aqua Voice\logs\main.log`. It does not retain the log or use the clipboard. These markers are version-dependent. If confirmation is missing, check the draft before sending manually. Aqua Voice controls how your audio and text are processed.
+Combine left or right Ctrl, Alt, Shift or Windows keys with one letter, digit, Space or F1–F24. Modifiers alone or a single function key also work. PushToAI rejects Enter, bare letters, digits or Space, and missing or identical bindings. If you change shortcuts during recording, stop manually in Aqua Voice.
+
+PushToAI checks Aqua's local hotkey configuration in `%APPDATA%\Aqua Voice\settings.json` and monitors new recording and paste events in `%APPDATA%\Aqua Voice\logs\main.log`. It does not retain the log or use the clipboard. These markers are version-dependent. If confirmation is missing, check the draft before sending manually. Aqua Voice controls how your audio and text are processed.
 
 ## Tray controls
 

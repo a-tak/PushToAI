@@ -156,16 +156,16 @@
     "en": "Open Aqua Voice first."
   },
   "AquaKeys": {
-    "ja": "Aqua Voice の右Alt・右Alt＋Space設定を確認してください",
-    "en": "Check Aqua Voice shortcuts (Right Alt and Right Alt + Space)."
+    "ja": "Aqua Voice のハンズフリーと起動キーを確認してください。録音中なら手動で停止してください",
+    "en": "Check Aqua Voice hands-free and activation keys. Stop recording manually if needed."
   },
   "AquaLog": {
     "ja": "Aqua Voice の状態を確認できません。録音表示を確認してください",
     "en": "Check Aqua Voice recording status. Nothing sent."
   },
   "KeyBusy": {
-    "ja": "修飾キーとスペースを離してください",
-    "en": "Release modifier keys and Space."
+    "ja": "修飾キーとショートカットに使うキーを離してください",
+    "en": "Release modifier and shortcut keys."
   },
   "AquaFocus": {
     "ja": "チャット入力欄をクリックしてください",
