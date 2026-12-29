@@ -14,7 +14,7 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 
 ## Choose a dictation engine
 
-Use **Dictation** in the tray. The selection persists across restarts.
+On first launch, **Dictation** is set to **App default**, even if Aqua Voice is installed. Choose **Aqua Voice** in the tray to opt in. Restarts and updates preserve your choice.
 
 - **App default** uses the built-in microphone button in Codex or Claude Desktop.
 - **Aqua Voice** uses [Aqua Voice for Windows](https://aquavoice.com/guide/getting-started-windows). Start Aqua Voice first, keep Right Alt for activation and Right Alt + Space for hands-free mode. Click the input field before pressing the headset button. In other apps, text is inserted at the cursor and PushToAI never sends it. In Claude and Codex, use the chat editor. Check the cursor location before appending to a draft.
@@ -35,7 +35,7 @@ PushToAI checks Aqua's local hotkey configuration and monitors new recording and
 
 ## Compatibility and limitations
 
-Requires Windows 11 x64 and Shokz Loop120 (USB 3511:2F06). App default and auto-send require the WindowsApps builds of Codex or Claude Desktop. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. The full hardware workflow has been tested with Japanese app UIs through transcription, not with English apps or live sending.
+Requires Windows 11 x64 and Shokz Loop120 (USB 3511:2F06). App default and auto-send require the WindowsApps builds of Codex or Claude Desktop. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. With OpenComm2 UC and Loop120, the round button started and stopped Aqua Voice dictation and the transcript was pasted successfully. Live sending and English target app UIs have not been verified.
 
 Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after five minutes. Avoid calls and other headset controls during dictation because telephony signals may overlap.
 

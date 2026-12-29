@@ -12,7 +12,7 @@ Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop
 - Shokz Loop120 USB アダプター（VID 3511 / PID 2F06）。Bluetooth 直結は対象外です。
 - アプリ標準と自動送信には WindowsApps 配下の Codex または Claude Desktop と、アプリ内の音声入力が使える環境。日本語 UI で検証しています。
 
-[最新版のEXEをダウンロード](https://github.com/a-tak/PushToAI/releases/latest/download/PushToAI.exe) して固定のフォルダーに置いてください。日本語版の対象アプリでは文字起こしまで確認しました。英語版の対象アプリでの実機操作と実際の送信は未検証です。
+[最新版のEXEをダウンロード](https://github.com/a-tak/PushToAI/releases/latest/download/PushToAI.exe) して固定のフォルダーに置いてください。OpenComm2 UC と Loop120 の実機で、丸ボタンによる Aqua Voice の録音開始・停止と文字起こし結果の貼り付けを確認しました。英語版の対象アプリでの実機操作と実際の送信は未検証です。
 
 ## ビルドと動作確認
 
@@ -27,7 +27,7 @@ Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop
 
 ## 音声入力の切り替え
 
-トレイの「音声入力」で選びます。選択は再起動後も保持されます。
+初回は「アプリ標準」です。Aqua Voice がインストール済みでも、トレイの「音声入力」で「Aqua Voice」を選んだときだけ使います。再起動や更新後も選択は保持されます。
 
 - **アプリ標準** は Codex または Claude Desktop のマイクボタンを使います。
 - **Aqua Voice** は [Windows 版 Aqua Voice](https://aquavoice.com/guide/getting-started-windows) を先に起動します。起動キーは右 Alt、ハンズフリーは右 Alt＋Space に設定してください。入力欄をクリックしてから丸ボタンを押すと、カーソル位置に入力します。下書きに追記するときは末尾をクリックしてください。

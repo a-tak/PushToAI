@@ -35,6 +35,8 @@ internal static class L
         key.SetValue("Language", Choices[index]);
         Index = index;
     }
+    static bool UsesAqua(object value) => value is "Aqua";
+
     internal static bool Aqua
     {
         get
@@ -42,7 +44,7 @@ internal static class L
             try
             {
                 using var key = Registry.CurrentUser.OpenSubKey(Settings);
-                return key?.GetValue("Engine") as string == "Aqua";
+                return UsesAqua(key?.GetValue("Engine"));
             }
             catch { return false; }
         }
@@ -86,6 +88,7 @@ internal static class L
     }
     internal static void Check()
     {
+        if (UsesAqua(null) || UsesAqua("Native") || UsesAqua("Unknown") || !UsesAqua("Aqua")) Environment.Exit(9);
         if (Resolve(0, "ja") != "ja" || Resolve(0, "fr") != "en" || Resolve(1, "en") != "ja" || Resolve(2, "ja") != "en") Environment.Exit(2);
         foreach (var pair in Messages.Values)
             foreach (string lang in new[] { "ja", "en" })
