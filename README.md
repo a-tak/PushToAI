@@ -1,56 +1,46 @@
 # PushToAI
 
-Shokz OpenComm2 UC の丸ボタンで、前面の Codex または Claude Desktop に音声で指示する Windows 常駐アプリです。1 回押して話し、もう 1 回押すと、既存の下書きを含むメッセージを送信します。
+English · [日本語](README.ja.md)
 
-**初回は送信しない `--test` モードを推奨します。** 通常モードでは下書き、添付ファイル、選択中のコンテキストも送信対象になります。
+Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Codex or Claude Desktop chat on Windows. Press once to start and again to finish. **The second press sends the entire draft, including existing text, attachments and selected context.**
 
-## 動作環境
+## Quick start
 
-- Windows 11 x64 と [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0)
-- Shokz Loop120 USB アダプター（VID 3511 / PID 2F06）。Bluetooth 直結は対象外です。
-- WindowsApps 配下の Codex または Claude Desktop と、アプリ内の音声入力が使える環境。日本語 UI で検証しています。
+1. Install the [.NET 10 Desktop Runtime for Windows x64](https://dotnet.microsoft.com/download/dotnet/10.0). Download [PushToAI.exe](https://github.com/a-tak/PushToAI/releases/latest/download/PushToAI.exe) and save it in a permanent folder.
+2. Connect the Loop120 USB adapter. Allow microphone access in the target app and confirm its dictation button works.
+3. Try a new chat first. From PowerShell in the download folder, run `.\PushToAI.exe --test --menu`. Test mode leaves the transcript in the editor without sending it.
+4. Click the chat input, press the round multifunction button briefly, wait for the recording indicator and speak. Press again and leave the chat in front until transcription finishes.
+5. Quit from the tray before launching the EXE without arguments for automatic sending. Only one instance can run.
 
-## ビルドと動作確認
+## Tray controls
 
-.NET 10 SDK を用意し、PowerShell でリポジトリのルートから実行します。
+- The microphone icon is teal when idle, gray when paused and red while recording or waiting for a transcript.
+- **Language** follows Windows by default (Japanese for Japanese Windows, English otherwise). Choose English or 日本語 to override it. This does not change your speech recognition language.
+- **Start when I sign in** launches the current executable in normal mode for the current user. It is off by default. Turn it off before moving or removing the executable.
+- **Block the play/pause key** can prevent media playback while using the button. It may also block keyboard media controls while either target app is in front. It is off by default.
+- To cancel, stop or cancel recording in the target app. Switching windows or pausing PushToAI may leave that app recording.
+
+## Compatibility and limitations
+
+Windows 11 x64, Shokz Loop120 (USB 3511:2F06) and the WindowsApps builds of Codex or Claude Desktop are required. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. The full hardware workflow has been tested with Japanese app UIs through transcription, not with English apps or live sending.
+
+Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after five minutes. Avoid calls and other headset controls during dictation because telephony signals may overlap.
+
+## Privacy and settings
+
+The target app records, transcribes and sends your speech according to its own settings. PushToAI reads the editor text in memory via Windows UI Automation to check for changes. It does not save audio or drafts. Language preferences use `HKCU\Software\PushToAI`. The optional startup entry is the `PushToAI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+
+## Build
+
+Install the .NET 10 SDK on Windows x64. Run these commands from the repository root in PowerShell.
 
 ```powershell
 .\build.ps1
 .\bin\publish\PushToAI.exe --test --menu
 ```
 
-ビルド後にボタン信号と本文の変化をセルフテストします。旧版と通常版は先に終了してください。テスト中は丸ボタンで録音と追記を確認でき、メッセージは送信されません。通常版に切り替えるときはトレイから終了し、同じ EXE を引数なしで起動してください。
+The build runs a self-test for input reports, text changes and translations. The single-file executable requires the .NET 10 Desktop Runtime.
 
-## トレイメニュー
-
-マイクのアイコンをクリックすると、接続状態の確認、一時停止と再開、再生キーの抑制、終了を操作できます。Esc キーかメニューの外をクリックして閉じます。録音中にメニューを開くと送信先からフォーカスが移るため、自動送信を中止します。
-
-## 使い方
-
-1. Loop120 を接続して PushToAI.exe を起動します。タスクトレイに常駐します。Windows のスタートアップには追加しません。
-2. 対象アプリのチャットを前面にし、送信先を確認します。既に入力してある下書きにも追記できます。添付ファイルや選択中のコンテキストも送られるため、先に確認してください。
-3. 丸いマルチファンクションボタンを短く押します。画面で録音開始を確認してから話してください。
-4. もう一度短く押すと文字起こしを確定し、元の下書きを含めて自動送信します。本文が変化しなければ自動送信しません。送信が済むまでアプリや会話を切り替えず、入力欄を編集しないでください。
-
-中止するにはアプリの録音キャンセルを使い、トレイの「一時停止」で自動送信の待機を解除してください。アプリの切り替えやツールの終了だけでは録音自体が継続することがあります。
-
-## 注意点
-
-- 緑のマイクのアイコンが待機中、赤が録音中または確定待ちです。起動時は両アプリのうち前面のものだけが対象です。途中で切り替えると自動送信は中止します。録音の監視は5分、文字起こしの待機は45秒までです。画面の識別情報が同じ場合は会話の変更を検出できないことがあります。
-- Windows のマイク設定と各アプリのマイク許可を利用します。PushToAI はマイクを選択しません。
-- 再生キーの抑制は初期状態でオフです。音楽が同時に再生される場合はトレイを右クリックしてオンにできます。「再生キーを抑制」は、対応アプリが前面の間に他のキーボードなどの再生・一時停止キーにも影響します。必要に応じてトレイでオフにできます。音声入力の開始は Loop120 の識別子と入力信号の両方で判定します。
-- 文字起こし結果を確認してから送りたい場合は、このツールを一時停止してください。試験用に PushToAI.exe --test で起動すれば自動送信しません。先に通常版を終了してください。
-- 画面の構造・名称が更新されると検出に失敗することがあります。自動送信できなかった場合は画面で結果を確認してください。自動で再送しません。
-- 終了はトレイの「終了」です。
-- 録音中は丸ボタンが通話用の信号に切り替わります。通話や会議中には使用せず、誤操作を避けるため音声入力中は他のヘッドセット操作も避けてください。
-
-
-## 仕組みとプライバシー
-
-.NET 10、WPF の Fluent テーマ、Windows UI Automation を使用します。トレイのアイコンは NotifyIcon で登録します。Loop120 のメディア操作と通話操作の両方の HID 信号を監視します。録音中の通話信号は他の操作でも発生する可能性があります。
-
-録音と文字起こしは対象アプリが行います。PushToAI は変更を判定するため入力欄の本文をメモリ上で読みます。録音や本文をファイルに保存しません。各アプリが音声や送信内容をどう処理するかは、利用先の設定と規約を確認してください。
-
-## ライセンス
+## License
 
 [MIT](LICENSE) © 2026 a-tak

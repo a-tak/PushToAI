@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -100,13 +100,13 @@ sealed class Controller
         public E[] buttons;
         public System.Windows.Rect rect; public View(IntPtr h, View start = null)
         {
-            app = Target(h); if (app == null) throw new Exception("‘ÎÛŠO");
+            app = Target(h); if (app == null) throw new Exception(L.Get("Other"));
             root = E.FromHandle(h); title = root.Current.Name;
             var edits = root.FindAll(TreeScope.Descendants, new PropertyCondition(E.ControlTypeProperty, T.Edit)).Cast<E>().Where(x => x.Current.ClassName.Contains("ProseMirror") && !x.Current.IsOffscreen).ToArray();
             if (start != null && app == "Codex" && edits.Length == 0) { rect = start.rect; id = start.id; }
             else
             {
-                if (edits.Length != 1) throw new Exception("ƒ`ƒƒƒbƒg‚Ì“ü—Í—“‚ğ1‚ÂŠJ‚¢‚Ä‚­‚¾‚³‚¢");
+                if (edits.Length != 1) throw new Exception(L.Get("Editor"));
                 edit = edits[0]; id = String.Join(".", edit.GetRuntimeId());
                 rect = edit.Current.BoundingRectangle;
             }
@@ -121,15 +121,15 @@ sealed class Controller
             object obj;
             if (edit.TryGetCurrentPattern(ValuePattern.Pattern, out obj)) return ((ValuePattern)obj).Current.Value.Trim();
             if (edit.TryGetCurrentPattern(TextPattern.Pattern, out obj)) return ((TextPattern)obj).DocumentRange.GetText(-1).Trim();
-            throw new Exception("“ü—Í—“‚Ì‹ó‚«ó‘Ô‚ğŠm”F‚Å‚«‚Ü‚¹‚ñ");
+            throw new Exception(L.Get("Unreadable"));
         }
         public E Find(params string[] names)
         {
-            var a = buttons.Where(x => x.Current.IsEnabled && names.Contains(x.Current.Name.Trim())).ToArray();
+            var a = buttons.Where(x => x.Current.IsEnabled && names.Contains(x.Current.Name.Trim(), StringComparer.OrdinalIgnoreCase)).ToArray();
             return a.Length == 1 ? a[0] : null;
         }
-        public E Mic() { return Find("‰¹º“ü—Í", "Dictate", "Start dictation", "Start voice input"); }
-        public E Send() { return Find("‘—M", "ƒƒbƒZ[ƒW‚ğ‘—M", "ƒƒbƒZ[ƒW‚ğ‘—M‚·‚é", "Send", "Send message", "Send Message"); }
+        public E Mic() { return Find("éŸ³å£°å…¥åŠ›", "Dictate", "Dictation", "Voice input", "Start dictation", "Start voice input"); }
+        public E Send() { return Find("é€ä¿¡", "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’é€ä¿¡", "ãƒ¡ãƒƒã‚»ãƒ¼ã‚¸ã‚’é€ä¿¡ã™ã‚‹", "Send", "Send message"); }
         public bool Same(View v) { return v.id == id && v.title == title && app == v.app; }
     }
     static void Inspect()
@@ -147,7 +147,7 @@ sealed class Controller
             catch (Exception e) { Console.WriteLine(e.Message); }
         }
     }
-    static E StopButton(View v) { return v.Find("‰¹º“ü—Í‚ğ’â~", "Stop dictation", "Stop Dictation", "Stop voice input", "Stop recording", "˜^‰¹‚ğ’â~"); }
+    static E StopButton(View v) { return v.Find("éŸ³å£°å…¥åŠ›ã‚’åœæ­¢", "Stop dictation", "Stop voice input", "Stop recording", "éŒ²éŸ³ã‚’åœæ­¢"); }
     NotifyIcon tray = new NotifyIcon();
     [DllImport("user32")] static extern bool DestroyIcon(IntPtr handle);
     static Icon MakeIcon(Color color)
@@ -164,8 +164,9 @@ sealed class Controller
             IntPtr handle = bitmap.GetHicon(); var icon = (Icon)Icon.FromHandle(handle).Clone(); DestroyIcon(handle); return icon;
         }
     }
+    readonly Icon pausedIcon = MakeIcon(Color.Gray);
     readonly Icon idle = MakeIcon(Color.Teal), recording = MakeIcon(Color.Crimson);
-    string state = "Ú‘±‘Ò‚¿";
+    string state = L.Get("Waiting");
     readonly TrayPanel panel = new();
     readonly HwndSource source;
     IntPtr Handle => source.Handle;
@@ -178,23 +179,23 @@ sealed class Controller
     }
     void Reset(string s, bool warn)
     {
-        armed = false; before = null; session = null; owner = IntPtr.Zero; tray.Icon = idle; Note(s, warn);
+        armed = false; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
     }
     void Guard()
     {
-        if (paused || ending || !connected || !phone || owner != GetForegroundWindow() || DateTime.UtcNow > until) throw new Exception("‘ÎÛ‚ª•Ï‚í‚Á‚½‚½‚ß’†~B˜^‰¹ó‘Ô‚ğŠm”F‚µ‚Ä‚­‚¾‚³‚¢");
+        if (paused || ending || !connected || !phone || owner != GetForegroundWindow() || DateTime.UtcNow > until) throw new Exception(L.Get("ChangedTarget"));
     }
     void InvokeButton(E b)
     {
         Guard();
-        if (b == null || !b.Current.IsEnabled || b.Current.IsOffscreen) throw new Exception("‘€ìƒ{ƒ^ƒ“‚ğŠm”F‚Å‚«‚Ü‚¹‚ñ");
+        if (b == null || !b.Current.IsEnabled || b.Current.IsOffscreen) throw new Exception(L.Get("Button"));
         var action = (InvokePattern)b.GetCurrentPattern(InvokePattern.Pattern);
         Guard(); action.Invoke();
     }
     View Read()
     {
         Guard(); var v = new View(owner, session); Guard();
-        if (!session.Same(v)) throw new Exception("‰ï˜b‚ª•Ï‚í‚Á‚½‚½‚ß‘—M‚µ‚Ü‚¹‚ñ");
+        if (!session.Same(v)) throw new Exception(L.Get("Chat"));
         return v;
     }
     [StructLayout(LayoutKind.Sequential)] struct InputDevice { public ushort page, usage; public uint flags; public IntPtr target; }
@@ -241,8 +242,8 @@ sealed class Controller
                     }
                 }
                 var mic = session.Mic();
-                if (mic == null) throw new Exception("‰¹º“ü—Íƒ{ƒ^ƒ“‚ªŒ©‚Â‚©‚è‚Ü‚¹‚ñ");
-                InvokeButton(mic); Note(session.app + " ŠJn’†", false);
+                if (mic == null) throw new Exception(L.Get("NoMic"));
+                InvokeButton(mic); Note(session.app + L.Get("Starting"), false);
                 for (int i = 0; i < 15; i++)
                 {
                     await System.Threading.Tasks.Task.Delay(220);
@@ -250,14 +251,14 @@ sealed class Controller
                     if (StopButton(v) != null)
                     {
                         armed = true;
-                        tray.Icon = recording; Note(session.app + " ˜^‰¹’†EŸ‚Ì’Z‰Ÿ‚µ‚ÅŠm’è", false); return;
+                        tray.Icon = recording; Note(session.app + L.Get("Recording"), false); return;
                     }
                 }
-                throw new Exception("˜^‰¹‚ğŠm”F‚Å‚«‚Ü‚¹‚ñBƒ}ƒCƒN‚Ì‹–‰Â‚ğŠm”F‚µ‚Ä‚­‚¾‚³‚¢");
+                throw new Exception(L.Get("Denied"));
             }
             armed = false; var now = Read(); var stop = StopButton(now);
-            if (stop == null) throw new Exception("˜^‰¹‚ªI—¹‚µ‚Ä‚¢‚é‚½‚ß‘—M‚µ‚Ü‚¹‚ñ");
-            InvokeButton(stop); Note(now.app + " •¶š‹N‚±‚µ‘Ò‚¿", false);
+            if (stop == null) throw new Exception(L.Get("Ended"));
+            InvokeButton(stop); Note(now.app + L.Get("Transcribing"), false);
             string previous = null; DateTime stable = DateTime.UtcNow;
             until = DateTime.UtcNow.AddSeconds(45);
             while (DateTime.UtcNow < until)
@@ -265,19 +266,19 @@ sealed class Controller
                 await System.Threading.Tasks.Task.Delay(300);
                 var v = Read();
                 if (v.edit == null) continue; string text = v.Text(); if (dry) Console.WriteLine("text=" + (text.Length > 0) + " mic=" + (v.Mic() != null) + " send=" + (v.Send() != null));
-                if (!Changed(before, text) || v.Mic() == null || StopButton(v) != null || v.Find("•¶š‹N‚±‚µ‚ğƒLƒƒƒ“ƒZƒ‹", "Cancel transcription") != null || v.Send() == null)
+                if (!Changed(before, text) || v.Mic() == null || StopButton(v) != null || v.Find("æ–‡å­—èµ·ã“ã—ã‚’ã‚­ãƒ£ãƒ³ã‚»ãƒ«", "Cancel transcription") != null || v.Send() == null)
                 {
                     previous = null; continue;
                 }
                 if (previous != text) { previous = text; stable = DateTime.UtcNow; continue; }
                 if ((DateTime.UtcNow - stable).TotalMilliseconds < 800) continue;
                 if (v.Text() != text || v.root.Current.Name != session.title) continue;
-                if (dry) { Reset(v.app + " Šm’èE‘—MƒeƒXƒg¬Œ÷i‘—M‚È‚µj", false); return; }
-                InvokeButton(v.Send()); Reset(v.app + " ‚É‘—M‚ğˆË—Š‚µ‚Ü‚µ‚½", false); return;
+                if (dry) { Reset(v.app + L.Get("DrySuccess"), false); return; }
+                InvokeButton(v.Send()); Reset(v.app + L.Get("Requested"), false); return;
             }
-            throw new Exception("Šm’è‚Å‚«‚È‚¢‚½‚ß©“®‘—M‚ğ’†~‚µ‚Ü‚µ‚½");
+            throw new Exception(L.Get("Timeout"));
         }
-        catch (Exception ex) { Reset(ex.GetType() == typeof(Exception) ? ex.Message : "‰æ–Ê‚ª•Ï‚í‚Á‚½‚½‚ß’†~B˜^‰¹ó‘Ô‚ğŠm”F‚µ‚Ä‚­‚¾‚³‚¢", true); }
+        catch (Exception ex) { Reset(ex.GetType() == typeof(Exception) ? ex.Message : L.Get("ChangedScreen"), true); }
         finally { busy = false; }
     }
     void Tick()
@@ -289,29 +290,30 @@ sealed class Controller
         if (session != null && (h != owner || paused || !connected || !phone || DateTime.UtcNow > until))
         {
             until = DateTime.MinValue;
-            if (!busy) Reset("©“®‘—M‚ğ’†~BƒAƒvƒŠ‘¤‚Ì˜^‰¹ó‘Ô‚ğŠm”F‚µ‚Ä‚­‚¾‚³‚¢", true);
+            if (!busy) Reset(L.Get("Cancelled"), true);
         }
-        string status = paused ? "ˆê’â~" : (!connected || !phone) ? "Loop120 Ú‘±‘Ò‚¿" : app == null ? "‘Ò‹@’†" : app + " €”õŠ®—¹" + (want && !registered ? "iÄ¶ƒL[‹£‡j" : "");
+        string status = paused ? L.Get("Paused") : (!connected || !phone) ? L.Get("Wait") : app == null ? L.Get("Idle") : app + L.Get("Ready") + (want && !registered ? L.Get("Conflict") : "");
         if (session == null && !busy)
         {
             if (status != lastApp) { Note(status, false); lastApp = status; }
-            if (panel.IsVisible) panel.Status.Text = paused ? "ˆê’â~’†" : connected && phone ? "Loop120 Ú‘±Ï‚İ" : "Loop120 Ú‘±‘Ò‚¿";
+            if (panel.IsVisible) panel.Status.Text = paused ? L.Get("Paused") : connected && phone ? L.Get("Connected") : L.Get("Wait");
         }
     }
     Controller()
     {
         source = new HwndSource(new HwndSourceParameters("PushToAI.Input") { WindowStyle = 0, Width = 0, Height = 0 });
         source.AddHook(Hook);
-        panel.Pause.Click += (_, _) => { paused = !paused; panel.Hide(); Tick(); };
+        panel.LanguageChanged += () => { lastApp = ""; Tick(); };
+        panel.Pause.Click += (_, _) => { paused = !paused; tray.Icon = paused ? pausedIcon : idle; panel.Hide(); Tick(); };
         panel.Quit.Click += (_, _) => { ending = true; panel.CanExit = true; App.Current.Shutdown(); };
         tray.MouseUp += (_, e) =>
         {
             if (e.Button == MouseButtons.Right || e.Button == MouseButtons.Left)
                 panel.Open(state, paused, dry, session != null);
         };
-        tray.Icon = idle; tray.Visible = true;
+        tray.Icon = paused ? pausedIcon : idle; tray.Visible = true;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; timer.Tick += (s, e) => Tick(); timer.Start();
-        App.Current.Exit += (s, e) => { ending = true; timer.Stop(); if (registered) UnregisterHotKey(Handle, 91); tray.Visible = false; tray.Dispose(); idle.Dispose(); recording.Dispose(); source.Dispose(); };
+        App.Current.Exit += (s, e) => { ending = true; timer.Stop(); if (registered) UnregisterHotKey(Handle, 91); tray.Visible = false; tray.Dispose(); pausedIcon.Dispose(); idle.Dispose(); recording.Dispose(); source.Dispose(); };
         var handle = Handle; RegisterRawInputDevices(new[] { new InputDevice { page = 12, usage = 1, flags = 256, target = handle } }, 1, Marshal.SizeOf(typeof(InputDevice)));
         new Thread(() => Listen(true)) { IsBackground = true }.Start(); new Thread(() => Listen(false)) { IsBackground = true }.Start();
     }
@@ -323,11 +325,11 @@ sealed class Controller
         {
             if (!Changed("draft", "draft test") || Changed("draft", "draft") || Changed("draft", " ") || !Changed("", "test") ||
               !Press(new byte[] { 1, 1, 0 }, 3) || Press(new byte[] { 1, 0, 0 }, 3) || Press(new byte[] { 2, 0, 0 }, 3)) Environment.Exit(1);
-            Console.WriteLine("PASS"); return;
+            L.Check(); Console.WriteLine("PASS"); return;
         }
         if (args.Contains("--inspect")) { Inspect(); return; }
         bool fresh;
-        // ‹Œ”Å‚Æ‚Ì“ñd‹N“®‚ğ–h‚®‚½‚ßAMutex–¼‚ÍˆÛ‚·‚éB
+        // æ—§ç‰ˆã¨ã®äºŒé‡èµ·å‹•ã‚’é˜²ããŸã‚ã€Mutexåã¯ç¶­æŒã™ã‚‹ã€‚
         using (var single = new Mutex(true, "Local\\LoopVoice.Shokz.3511", out fresh))
         {
             if (!fresh) return;

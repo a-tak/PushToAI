@@ -1,0 +1,142 @@
+{
+  "Other": {
+    "ja": "対象外",
+    "en": "Unsupported app"
+  },
+  "Editor": {
+    "ja": "チャットの入力欄を1つ開いてください",
+    "en": "Open a single chat input."
+  },
+  "Unreadable": {
+    "ja": "入力欄の空き状態を確認できません",
+    "en": "Cannot read the chat input."
+  },
+  "Waiting": {
+    "ja": "接続待ち",
+    "en": "Waiting for connection"
+  },
+  "ChangedTarget": {
+    "ja": "対象が変わったため中止。録音状態を確認してください",
+    "en": "Target changed. Check if recording is still active."
+  },
+  "Button": {
+    "ja": "操作ボタンを確認できません",
+    "en": "Control unavailable."
+  },
+  "Chat": {
+    "ja": "会話が変わったため送信しません",
+    "en": "Chat changed. Nothing sent."
+  },
+  "NoMic": {
+    "ja": "音声入力ボタンが見つかりません",
+    "en": "Dictation button not found."
+  },
+  "Starting": {
+    "ja": " 開始中",
+    "en": " is starting dictation"
+  },
+  "Recording": {
+    "ja": " 録音中・次の短押しで確定",
+    "en": " is recording. Press again to finish."
+  },
+  "Denied": {
+    "ja": "録音を確認できません。マイクの許可を確認してください",
+    "en": "Recording not detected. Check microphone permissions."
+  },
+  "Ended": {
+    "ja": "録音が終了しているため送信しません",
+    "en": "Recording already ended. Nothing sent."
+  },
+  "Transcribing": {
+    "ja": " 文字起こし待ち",
+    "en": " is transcribing"
+  },
+  "DrySuccess": {
+    "ja": " 確定・送信テスト成功（送信なし）",
+    "en": " test complete. Nothing sent."
+  },
+  "Requested": {
+    "ja": " に送信を依頼しました",
+    "en": " received the send command."
+  },
+  "Timeout": {
+    "ja": "確定できないため自動送信を中止しました",
+    "en": "Transcript not confirmed. Nothing sent."
+  },
+  "ChangedScreen": {
+    "ja": "画面が変わったため中止。録音状態を確認してください",
+    "en": "Screen changed. Check if recording is still active."
+  },
+  "Cancelled": {
+    "ja": "自動送信を中止。アプリ側の録音状態を確認してください",
+    "en": "Send cancelled. Check recording in the app."
+  },
+  "Pause": {
+    "ja": "一時停止",
+    "en": "Pause"
+  },
+  "Wait": {
+    "ja": "Loop120 接続待ち",
+    "en": "Waiting for Loop120"
+  },
+  "Idle": {
+    "ja": "待機中",
+    "en": "Standing by"
+  },
+  "Ready": {
+    "ja": " 準備完了",
+    "en": " ready"
+  },
+  "Conflict": {
+    "ja": "（再生キー競合）",
+    "en": " (media key unavailable)"
+  },
+  "Paused": {
+    "ja": "一時停止中",
+    "en": "Paused"
+  },
+  "Connected": {
+    "ja": "Loop120 接続済み",
+    "en": "Loop120 connected"
+  },
+  "Resume": {
+    "ja": "再開",
+    "en": "Resume"
+  },
+  "Quit": {
+    "ja": "終了",
+    "en": "Quit"
+  },
+  "Test": {
+    "ja": "テスト中・送信なし",
+    "en": "Test mode · Sending disabled"
+  },
+  "Mode": {
+    "ja": "2回目の短押しで下書きごと送信",
+    "en": "Press again to send the entire draft."
+  },
+  "Suppress": {
+    "ja": "音楽・動画の再生キーを無効化",
+    "en": "Block the play/pause key"
+  },
+  "Hint": {
+    "ja": "Claude または Codex が前面の間は、キーボードなどの再生・一時停止キーも無効にします。",
+    "en": "While Claude or Codex is in front, this also blocks play/pause on other devices, including keyboards."
+  },
+  "Startup": {
+    "ja": "サインイン時に自動起動",
+    "en": "Start when I sign in"
+  },
+  "Language": {
+    "ja": "表示言語",
+    "en": "Language"
+  },
+  "Auto": {
+    "ja": "自動",
+    "en": "System"
+  },
+  "Error": {
+    "ja": "設定を保存できませんでした",
+    "en": "Could not save settings."
+  }
+}

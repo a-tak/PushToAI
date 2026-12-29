@@ -1,4 +1,4 @@
-using System;
+ï»¿using System;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Input;
@@ -30,11 +30,55 @@ public partial class TrayPanel : Window
             DwmSetWindowAttribute(new WindowInteropHelper(this).Handle, 33, ref round, sizeof(int));
         };
     }
+    internal event Action LanguageChanged;
+    bool isPaused, testing, readingStartup;
+
+    void RefreshLabels()
+    {
+        Mode.Text = L.Get(testing ? "Test" : "Mode");
+        PauseText.Text = L.Get(isPaused ? "Resume" : "Pause");
+        Suppress.Content = L.Get("Suppress");
+        Suppress.ToolTip = L.Get("Hint");
+        Startup.Content = L.Get("Startup");
+        LangLabel.Text = L.Get("Language");
+        Automatic.Content = L.Get("Auto");
+        QuitText.Text = L.Get("Quit");
+        System.Windows.Automation.AutomationProperties.SetName(Pause, PauseText.Text);
+        System.Windows.Automation.AutomationProperties.SetName(Quit, QuitText.Text);
+        System.Windows.Automation.AutomationProperties.SetName(Languages, LangLabel.Text);
+    }
+
+    void OnLanguage(object sender, System.Windows.Controls.SelectionChangedEventArgs args)
+    {
+        int index = Languages.SelectedIndex;
+        if (index < 0 || index == L.Index) return;
+        try { L.Select(index); }
+        catch { Languages.SelectedIndex = L.Index; MessageBox.Show(L.Get("Error"), "PushToAI"); return; }
+        RefreshLabels();
+        LanguageChanged?.Invoke();
+    }
+
+    void ReadStartup()
+    {
+        readingStartup = true; try { Startup.IsChecked = L.Startup; Startup.IsEnabled = true; }
+        catch { Startup.IsEnabled = false; } finally { readingStartup = false; }
+    }
+
+    void OnStartup(object sender, RoutedEventArgs args)
+    {
+        if (readingStartup) return; try { L.Startup = Startup.IsChecked == true; }
+        catch { MessageBox.Show(L.Get("Error"), "PushToAI"); }
+        ReadStartup();
+    }
+
     public void Open(string status, bool paused, bool dry, bool recording)
     {
         Status.Text = status;
-        Mode.Text = dry ? "ƒeƒXƒg’†E‘—M‚È‚µ" : "2‰ñ–Ú‚Ì’Z‰Ÿ‚µ‚Å‰º‘‚«‚²‚Æ‘—M";
-        PauseText.Text = paused ? "ÄŠJ" : "ˆêŽž’âŽ~";
+        isPaused = paused;
+        testing = dry;
+        Languages.SelectedIndex = L.Index;
+        RefreshLabels();
+        ReadStartup();
         PauseGlyph.Text = paused ? "\uE768" : "\uE769";
         Badge.Background = new SolidColorBrush(paused ? Colors.SlateGray : recording ? Colors.Crimson : Color.FromRgb(0, 121, 111));
         var pt = Forms.Cursor.Position;
