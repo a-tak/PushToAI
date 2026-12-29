@@ -35,7 +35,9 @@ public partial class TrayPanel : Window
 
     void RefreshLabels()
     {
-        Mode.Text = L.Get(testing ? "Test" : "Mode");
+        Mode.Visibility = testing ? Visibility.Visible : Visibility.Collapsed;
+        Mode.Text = testing ? L.Get("Test") : "";
+        AutoSend.Content = L.Get("AutoSend");
         PauseText.Text = L.Get(isPaused ? "Resume" : "Pause");
         Suppress.Content = L.Get("Suppress");
         Suppress.ToolTip = L.Get("Hint");
@@ -58,6 +60,26 @@ public partial class TrayPanel : Window
         LanguageChanged?.Invoke();
     }
 
+    bool readingAutoSend;
+    void ReadAutoSend()
+    {
+        readingAutoSend = true;
+        try
+        {
+            AutoSend.IsEnabled = !testing;
+            AutoSend.IsChecked = !testing && L.AutoSend;
+        }
+        finally { readingAutoSend = false; }
+    }
+
+    void OnAutoSend(object sender, RoutedEventArgs args)
+    {
+        if (readingAutoSend || testing) return;
+        try { L.AutoSend = AutoSend.IsChecked == true; }
+        catch { MessageBox.Show(L.Get("Error"), "PushToAI"); }
+        ReadAutoSend();
+    }
+
     void ReadStartup()
     {
         readingStartup = true; try { Startup.IsChecked = L.Startup; Startup.IsEnabled = true; }
@@ -76,6 +98,7 @@ public partial class TrayPanel : Window
         Status.Text = status;
         isPaused = paused;
         testing = dry;
+        ReadAutoSend();
         Languages.SelectedIndex = L.Index;
         RefreshLabels();
         ReadStartup();

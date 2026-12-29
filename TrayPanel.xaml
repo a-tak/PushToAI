@@ -39,6 +39,7 @@
   <Button x:Name="Pause">
    <StackPanel Orientation="Horizontal"><TextBlock x:Name="PauseGlyph" Style="{StaticResource Glyph}" Text="&#xE769;"/><TextBlock x:Name="PauseText"/></StackPanel>
   </Button>
+  <CheckBox x:Name="AutoSend" FontSize="15" Margin="16,3,8,0" MinHeight="40" Checked="OnAutoSend" Unchecked="OnAutoSend"/>
   <CheckBox x:Name="Suppress" FontSize="15" Margin="16,3,8,5" MinHeight="40"/>
   <CheckBox x:Name="Startup" FontSize="15" Margin="16,0,8,5" MinHeight="40" Checked="OnStartup" Unchecked="OnStartup"/>
   <DockPanel Margin="16,4,14,8">

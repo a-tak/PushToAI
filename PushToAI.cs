@@ -258,7 +258,14 @@ sealed class Controller
             }
             armed = false; var now = Read(); var stop = StopButton(now);
             if (stop == null) throw new Exception(L.Get("Ended"));
-            InvokeButton(stop); Note(now.app + L.Get("Transcribing"), false);
+            InvokeButton(stop);
+            // Leave transcription to the target app without looking for a send button.
+            if (!dry && !L.AutoSend)
+            {
+                Reset(now.app + L.Get("KeepDraft"), false);
+                return;
+            }
+            Note(now.app + L.Get("Transcribing"), false);
             string previous = null; DateTime stable = DateTime.UtcNow;
             until = DateTime.UtcNow.AddSeconds(45);
             while (DateTime.UtcNow < until)
@@ -273,7 +280,11 @@ sealed class Controller
                 if (previous != text) { previous = text; stable = DateTime.UtcNow; continue; }
                 if ((DateTime.UtcNow - stable).TotalMilliseconds < 800) continue;
                 if (v.Text() != text || v.root.Current.Name != session.title) continue;
-                if (dry) { Reset(v.app + L.Get("DrySuccess"), false); return; }
+                if (!CanSend(dry, L.AutoSend))
+                {
+                    Reset(v.app + L.Get(dry ? "DrySuccess" : "KeepDraft"), false);
+                    return;
+                }
                 InvokeButton(v.Send()); Reset(v.app + L.Get("Requested"), false); return;
             }
             throw new Exception(L.Get("Timeout"));
@@ -318,6 +329,7 @@ sealed class Controller
         new Thread(() => Listen(true)) { IsBackground = true }.Start(); new Thread(() => Listen(false)) { IsBackground = true }.Start();
     }
     static bool dry;
+    static bool CanSend(bool testMode, bool enabled) => !testMode && enabled;
     [STAThread]
     static void Main(string[] args)
     {
@@ -325,6 +337,8 @@ sealed class Controller
         {
             if (!Changed("draft", "draft test") || Changed("draft", "draft") || Changed("draft", " ") || !Changed("", "test") ||
               !Press(new byte[] { 1, 1, 0 }, 3) || Press(new byte[] { 1, 0, 0 }, 3) || Press(new byte[] { 2, 0, 0 }, 3)) Environment.Exit(1);
+            if (!CanSend(false, true) || CanSend(false, false) || CanSend(true, true) || CanSend(true, false))
+                Environment.Exit(4);
             L.Check(); Console.WriteLine("PASS"); return;
         }
         if (args.Contains("--inspect")) { Inspect(); return; }

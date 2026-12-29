@@ -111,10 +111,6 @@
     "ja": "テスト中・送信なし",
     "en": "Test mode · Sending disabled"
   },
-  "Mode": {
-    "ja": "2回目の短押しで下書きごと送信",
-    "en": "Press again to send the entire draft."
-  },
   "Suppress": {
     "ja": "音楽・動画の再生キーを無効化",
     "en": "Block the play/pause key"
@@ -138,5 +134,13 @@
   "Error": {
     "ja": "設定を保存できませんでした",
     "en": "Could not save settings."
+  },
+  "AutoSend": {
+    "ja": "文字起こし後に自動送信",
+    "en": "Send after transcription"
+  },
+  "KeepDraft": {
+    "ja": " 送信せず下書きに残します",
+    "en": " · Keeping draft"
   }
 }

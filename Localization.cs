@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Text.Json;
@@ -34,6 +34,23 @@ internal static class L
         using var key = Registry.CurrentUser.CreateSubKey(Settings);
         key.SetValue("Language", Choices[index]);
         Index = index;
+    }
+    internal static bool AutoSend
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(Settings);
+                return (key?.GetValue("AutoSend") ?? 1) is 1;
+            }
+            catch { return false; }
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(Settings);
+            key.SetValue("AutoSend", value ? 1 : 0, RegistryValueKind.DWord);
+        }
     }
     static string Command => "\"" + Environment.ProcessPath + "\"";
     internal static bool Startup

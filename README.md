@@ -2,7 +2,7 @@
 
 English · [日本語](README.ja.md)
 
-Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Codex or Claude Desktop chat on Windows. Press once to start and again to finish. **The second press sends the entire draft, including existing text, attachments and selected context.**
+Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Codex or Claude Desktop chat on Windows. Press once to start and again to finish. **By default, the second press sends the entire draft, including existing text, attachments and selected context.**
 
 ## Quick start
 
@@ -10,9 +10,11 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 2. Connect the Loop120 USB adapter. Allow microphone access in the target app and confirm its dictation button works.
 3. Try a new chat first. From PowerShell in the download folder, run `.\PushToAI.exe --test --menu`. Test mode leaves the transcript in the editor without sending it.
 4. Click the chat input, press the round multifunction button briefly, wait for the recording indicator and speak. Press again and leave the chat in front until transcription finishes.
-5. Quit from the tray before launching the EXE without arguments for automatic sending. Only one instance can run.
+5. Quit from the tray before launching the EXE without arguments to use your saved preferences. Only one instance can run.
 
 ## Tray controls
+
+- **Send after transcription** is on by default. Turn it off to leave the transcript in the editor for review. This choice persists across restarts. Test mode always disables sending.
 
 - The microphone icon is teal when idle, gray when paused and red while recording or waiting for a transcript.
 - **Language** follows Windows by default (Japanese for Japanese Windows, English otherwise). Choose English or 日本語 to override it. This does not change your speech recognition language.
@@ -28,7 +30,7 @@ Do not edit the draft, change chats, open the tray or switch apps while dictatin
 
 ## Privacy and settings
 
-The target app records, transcribes and sends your speech according to its own settings. PushToAI reads the editor text in memory via Windows UI Automation to check for changes. It does not save audio or drafts. Language preferences use `HKCU\Software\PushToAI`. The optional startup entry is the `PushToAI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
+The target app records, transcribes and sends your speech according to its own settings. PushToAI reads the editor text in memory via Windows UI Automation to check for changes. It does not save audio or drafts. Language and automatic sending preferences use `HKCU\Software\PushToAI`. The optional startup entry is the `PushToAI` value under `HKCU\Software\Microsoft\Windows\CurrentVersion\Run`.
 
 ## Build
 
