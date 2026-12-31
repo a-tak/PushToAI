@@ -1,4 +1,44 @@
 {
+  "Priority": {
+    "ja": "PC優先モード",
+    "en": "PC priority mode"
+  },
+  "PriorityHint": {
+    "ja": "待機中もマイクを使用します。スマホの音楽が聞こえなくなる場合があります。",
+    "en": "Keeps the microphone open while idle. Phone audio may be interrupted."
+  },
+  "PriorityFailed": {
+    "ja": "Loop120のマイクを開けません。接続とマイクのアクセス許可を確認してください。",
+    "en": "Cannot open the Loop120 microphone. Check the connection and microphone access."
+  },
+  "ChooseDestination": {
+    "ja": "入力先を選び直してください",
+    "en": "Select a destination again"
+  },
+  "Destination": {
+    "ja": "入力先",
+    "en": "Destination"
+  },
+  "Foreground": {
+    "ja": "前面のアプリ",
+    "en": "Active app"
+  },
+  "OpenTarget": {
+    "ja": "のチャットを開いてください",
+    "en": " — open a chat first"
+  },
+  "ManyTargets": {
+    "ja": "のウィンドウが複数あります。使う画面を前面にしてください",
+    "en": " — multiple windows. Bring the desired chat to the front"
+  },
+  "ForegroundFailed": {
+    "ja": "を前面にできませんでした。手動で切り替えて再度押してください。",
+    "en": " could not be activated. Switch to the app and try again."
+  },
+  "ActivationFailed": {
+    "ja": "の入力欄を選べません。チャットを前面にして再度押してください",
+    "en": " — cannot focus chat. Bring it to the front and try again"
+  },
   "Other": {
     "ja": "対象外",
     "en": "Unsupported app"

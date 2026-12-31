@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.IO;
 using System.Linq;
 using System.Diagnostics;
@@ -58,6 +58,45 @@ sealed partial class Controller
     static bool Changed(string original, string text) { return !String.IsNullOrWhiteSpace(text) && original != text; }
     static bool Press(byte[] b, int n) { return n >= 3 && b[0] == 1 && b[1] == 1 && b[2] == 0; }
     volatile bool phone; volatile bool armed; volatile bool connected, paused, ending;
+    volatile PriorityMic priority;
+    static bool PhonePress(byte[] b, int n, bool canStart, bool canStop) =>
+        n == 3 && b[0] == 2 && b[1] == 0 && b[2] == 0 && (canStart || canStop);
+
+    void ClosePriority()
+    {
+        var old = priority;
+        priority = null;
+        old?.Dispose();
+    }
+
+    void UpdatePriority()
+    {
+        bool enabled = panel.Priority.IsChecked == true;
+        panel.Priority.IsEnabled = !busy && !Active;
+        if (!enabled || paused || ending || !connected || !phone)
+        {
+            ClosePriority();
+            return;
+        }
+        try
+        {
+            if (priority != null) priority.DiscardInput();
+            else if (!Active && !busy) priority = new PriorityMic();
+        }
+        catch
+        {
+            ClosePriority();
+            panel.Priority.IsChecked = false;
+            SavePriority();
+            Note(L.Get("PriorityFailed"), true);
+        }
+    }
+
+    void SavePriority()
+    {
+        try { L.PcPriority = panel.Priority.IsChecked == true; }
+        catch { Note(L.Get("Error"), true); }
+    }
     void Listen(bool tel)
     {
         while (!ending)
@@ -71,11 +110,20 @@ sealed partial class Controller
                     while (true)
                     {
                         int n = f.Read(b, 0, b.Length); if (n == 0) break;
-                        if (dry) Console.WriteLine("report " + BitConverter.ToString(b, 0, 3)); if (tel)
+                        if (dry) Console.WriteLine("report " + BitConverter.ToString(b, 0, 3));
+                        if (tel)
                         {
-                            if (n == 3 && b[0] == 2 && b[1] == 0 && b[2] == 0 && armed && !paused)
+                            var mode = priority;
+                            bool stopping = armed;
+                            if (!paused && PhonePress(b, n, mode != null, stopping))
                             {
-                                var phoneWindow = GetForegroundWindow(); panel.Dispatcher.BeginInvoke((Action)(() => { if (armed && Active) Push(phoneWindow); }));
+                                var phoneWindow = Foreground();
+                                panel.Dispatcher.BeginInvoke((Action)(() =>
+                                {
+                                    // A queued stop must never turn into a new dictation.
+                                    if (mode != priority || stopping != armed || stopping != Active || panel.IsVisible) return;
+                                    Push(phoneWindow);
+                                }));
                             }
                             continue;
                         }
@@ -83,7 +131,7 @@ sealed partial class Controller
                         bool pressed = Press(b, n); long now = DateTime.UtcNow.Ticks;
                         if (pressed && now - last > 4500000 && !paused)
                         {
-                            Console.WriteLine("HID press"); last = now; IntPtr h = GetForegroundWindow();
+                            Console.WriteLine("HID press"); last = now; IntPtr h = Foreground();
                             panel.Dispatcher.BeginInvoke((Action)(() => Push(h)));
                         }
 
@@ -183,7 +231,7 @@ sealed partial class Controller
     }
     void Guard()
     {
-        if (paused || ending || !connected || !phone || owner != GetForegroundWindow() || DateTime.UtcNow > until) throw new Exception(L.Get("ChangedTarget"));
+        if (paused || ending || !connected || !phone || owner != Foreground() || DateTime.UtcNow > until) throw new Exception(L.Get("ChangedTarget"));
     }
     void InvokeButton(E b)
     {
@@ -214,7 +262,7 @@ sealed partial class Controller
                 if (name.ToString().ToLowerInvariant().Contains(@"hid#vid_3511&pid_2f06&mi_00&col01#") && b[32] == 1 && b[33] == 1 && b[34] == 0)
                 {
                     if (dry) Console.WriteLine("Raw press");
-                    Push(GetForegroundWindow());
+                    Push(Foreground());
                 }
             }
         }
@@ -222,18 +270,28 @@ sealed partial class Controller
     }
     async void Push(IntPtr h)
     {
-        if (paused || busy || !phone || !connected || h == IntPtr.Zero || h != GetForegroundWindow() || (!panel.UseAqua && !Active && Target(h) == null)) return;
+        if (ending || paused || busy || !phone || !connected || h == IntPtr.Zero || h != Foreground()) return;
+        if (!Active && panel.Destination == "" && !panel.UseAqua && Target(h) == null) return;
         long ms = DateTime.UtcNow.Ticks; if (ms - lastPush < 6500000) return; lastPush = ms; busy = true;
         try
         {
+            View selected = null;
+            if (!Active && panel.Destination != "")
+            {
+                if (panel.Destination == null) throw new Exception(L.Get("ChooseDestination"));
+                string destination = panel.Destination;
+                (h, selected) = await ActivateChat(h, destination,
+                    () => paused || ending || !phone || !connected || panel.Destination != destination);
+                if (h != Foreground() || Target(h) != destination) throw new Exception(L.Get("ChangedTarget"));
+            }
             if (aqua != null || (!Active && panel.UseAqua))
             {
-                await PushAqua(h);
+                await PushAqua(h, selected);
                 return;
             }
             if (session == null)
             {
-                owner = h; until = DateTime.UtcNow.AddMinutes(5); session = new View(h);
+                owner = h; until = DateTime.UtcNow.AddMinutes(5); session = selected ?? new View(h);
                 before = session.Text();
                 if (before.Length > 0)
                 {
@@ -299,7 +357,8 @@ sealed partial class Controller
     }
     void Tick()
     {
-        IntPtr h = GetForegroundWindow(); string app = Target(h);
+        UpdatePriority();
+        IntPtr h = Foreground(); string app = Target(h);
         bool want = connected && !paused && (app != null || panel.UseAqua) && panel.Suppress.IsChecked == true;
         if (registered && !want) { UnregisterHotKey(Handle, 91); registered = false; }
         if (want && !registered) registered = RegisterHotKey(Handle, 91, 0, 179);
@@ -313,17 +372,23 @@ sealed partial class Controller
             aqua.Poll();
             if (aqua.Invalid || aqua.Completed) Reset(L.Get("AquaLog"), true);
         }
-        string status = paused ? L.Get("Paused") : (!connected || !phone) ? L.Get("Wait") : app == null ? L.Get("Idle") : app + L.Get("Ready") + (want && !registered ? L.Get("Conflict") : "");
+        string status = paused ? L.Get("Paused") : (!connected || !phone) ? L.Get("Wait") :
+            panel.Destination == null ? L.Get("ChooseDestination") :
+            panel.Destination != "" ? L.Get("Destination") + " · " + panel.Destination :
+            app == null ? L.Get("Idle") : app + L.Get("Ready") + (want && !registered ? L.Get("Conflict") : "");
+        if (priority != null) status = L.Get("Priority") + " · " + status;
         if (!Active && !busy)
         {
             if (status != lastApp) { Note(status, false); lastApp = status; }
-            if (panel.IsVisible) panel.Status.Text = paused ? L.Get("Paused") : connected && phone ? L.Get("Connected") : L.Get("Wait");
+            if (panel.IsVisible) panel.Status.Text = paused ? L.Get("Paused") : priority != null ? L.Get("Priority") : connected && phone ? L.Get("Connected") : L.Get("Wait");
         }
     }
     Controller()
     {
         source = new HwndSource(new HwndSourceParameters("PushToAI.Input") { WindowStyle = 0, Width = 0, Height = 0 });
         source.AddHook(Hook);
+        panel.Priority.IsChecked = L.PcPriority;
+        panel.Priority.Click += (_, _) => { SavePriority(); Tick(); };
         panel.LanguageChanged += () => { lastApp = ""; Tick(); };
         panel.Pause.Click += (_, _) => { paused = !paused; tray.Icon = paused ? pausedIcon : idle; panel.Hide(); Tick(); };
         panel.Quit.Click += (_, _) => { ending = true; panel.CanExit = true; App.Current.Shutdown(); };
@@ -334,7 +399,7 @@ sealed partial class Controller
         };
         tray.Icon = paused ? pausedIcon : idle; tray.Visible = true;
         var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(200) }; timer.Tick += (s, e) => Tick(); timer.Start();
-        App.Current.Exit += (s, e) => { ending = true; timer.Stop(); if (registered) UnregisterHotKey(Handle, 91); tray.Visible = false; tray.Dispose(); pausedIcon.Dispose(); idle.Dispose(); recording.Dispose(); source.Dispose(); };
+        App.Current.Exit += (s, e) => { ending = true; timer.Stop(); priority?.Dispose(); if (registered) UnregisterHotKey(Handle, 91); tray.Visible = false; tray.Dispose(); pausedIcon.Dispose(); idle.Dispose(); recording.Dispose(); source.Dispose(); };
         var handle = Handle; RegisterRawInputDevices(new[] { new InputDevice { page = 12, usage = 1, flags = 256, target = handle } }, 1, Marshal.SizeOf(typeof(InputDevice)));
         new Thread(() => Listen(true)) { IsBackground = true }.Start(); new Thread(() => Listen(false)) { IsBackground = true }.Start();
     }
@@ -349,7 +414,12 @@ sealed partial class Controller
               !Press(new byte[] { 1, 1, 0 }, 3) || Press(new byte[] { 1, 0, 0 }, 3) || Press(new byte[] { 2, 0, 0 }, 3)) Environment.Exit(1);
             if (!CanSend(false, true) || CanSend(false, false) || CanSend(true, true) || CanSend(true, false))
                 Environment.Exit(4);
-            CheckAquaTargets(); AquaVoice.Check(); L.Check(); Console.WriteLine("PASS"); return;
+            byte[] call = [2, 0, 0];
+            if (PhonePress(call, 3, false, false) || !PhonePress(call, 3, true, false) ||
+                !PhonePress(call, 3, false, true) || !PhonePress(call, 3, true, true) ||
+                PhonePress(call, 2, true, false) || PhonePress([2, 1, 0], 3, true, true) ||
+                PhonePress([1, 1, 0], 3, true, false)) Environment.Exit(11);
+            CheckDestination(); CheckAquaTargets(); AquaVoice.Check(); L.Check(); Console.WriteLine("PASS"); return;
         }
         if (args.Contains("--inspect")) { Inspect(); return; }
         bool fresh;

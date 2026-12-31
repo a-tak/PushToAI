@@ -31,6 +31,19 @@ public partial class TrayPanel : Window
         };
     }
     internal event Action LanguageChanged;
+    internal string Destination { get; private set; } = L.Destination;
+    void OnDestination(object sender, System.Windows.Controls.SelectionChangedEventArgs args)
+    {
+        int index = Destinations.SelectedIndex;
+        if (index < 0 || L.Destinations[index] == Destination) return;
+        try { L.Destination = L.Destinations[index]; Destination = L.Destinations[index]; }
+        catch
+        {
+            Destinations.SelectedIndex = Array.IndexOf(L.Destinations, Destination);
+            MessageBox.Show(L.Get("Error"), "PushToAI");
+        }
+        LanguageChanged?.Invoke();
+    }
     bool isPaused, testing, readingStartup;
 
     internal bool UseAqua { get; private set; } = L.Aqua;
@@ -47,10 +60,15 @@ public partial class TrayPanel : Window
         Mode.Visibility = testing ? Visibility.Visible : Visibility.Collapsed;
         Mode.Text = testing ? L.Get("Test") : "";
         EngineLabel.Text = L.Get("Engine");
+        DestinationLabel.Text = L.Get("Destination");
+        ForegroundChoice.Content = L.Get("Foreground");
+        System.Windows.Automation.AutomationProperties.SetName(Destinations, DestinationLabel.Text);
         Native.Content = L.Get("Native");
         System.Windows.Automation.AutomationProperties.SetName(Engines, EngineLabel.Text);
         AutoSend.ToolTip = L.Get("SendHint");
         AutoSend.Content = L.Get("AutoSend");
+        Priority.Content = L.Get("Priority");
+        PriorityHint.Text = L.Get("PriorityHint");
         PauseText.Text = L.Get(isPaused ? "Resume" : "Pause");
         Suppress.Content = L.Get("Suppress");
         Suppress.ToolTip = L.Get(UseAqua ? "MediaHint" : "Hint");
@@ -112,6 +130,7 @@ public partial class TrayPanel : Window
         Status.Text = status;
         isPaused = paused;
         testing = dry;
+        Destinations.SelectedIndex = Array.IndexOf(L.Destinations, Destination);
         Engines.SelectedIndex = UseAqua ? 1 : 0;
         ReadAutoSend();
         Languages.SelectedIndex = L.Index;

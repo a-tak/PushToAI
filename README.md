@@ -12,6 +12,20 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 4. Click the chat input, press the round multifunction button briefly, wait for the recording indicator and speak. Press again and leave the chat in front until transcription finishes.
 5. Quit from the tray before launching the EXE without arguments to use your saved preferences. Only one instance can run.
 
+## Choose a destination
+
+Select **Claude** or **Codex** under **Destination** in the tray and leave the desired chat open. The first press brings the app forward, restores a minimized window and focuses the chat editor before recording. Both engines use this saved preference. **Active app** (default) keeps the current window.
+
+The choice applies to the app. Check the open conversation and draft first. If multiple windows match, bring the desired one to the front. If the app is closed or focus cannot be confirmed, recording will not start. Keep the chat in front until transcription finishes.
+
+## PC priority mode
+
+If the headset button controls your phone while connected to both the phone and Loop120, enable **PC priority mode** in the tray. Close the menu, press once to dictate and again to finish. The setting starts off and persists across launches, including sign-in startup. Try it with auto-send disabled first.
+
+This keeps the Loop120 microphone open even when idle and may interrupt phone audio. Pausing or unplugging the dongle releases the microphone. Resuming or reconnecting opens it again. Turn the mode off before calls or meetings because a call ending can produce the same signal as a button press.
+
+PushToAI clears the short standby audio buffers without analyzing, saving or transmitting their contents. Your dictation provider still controls the microphone used for transcription.
+
 ## Choose a dictation engine
 
 On first launch, **Dictation** is set to **App default**, even if Aqua Voice is installed. Choose **Aqua Voice** in the tray to opt in. Restarts and updates preserve your choice.

@@ -7,7 +7,7 @@
     <PlatformTarget>x64</PlatformTarget>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <Copyright>Copyright (c) 2026 a-tak</Copyright>
-    <Version>0.5.0</Version>
+    <Version>0.6.0</Version>
   </PropertyGroup>
   <ItemGroup><EmbeddedResource Include="Strings.json" LogicalName="Strings.json" /></ItemGroup>
 </Project>

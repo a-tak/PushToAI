@@ -24,7 +24,7 @@ sealed partial class Controller
         }
     }
 
-    async Task PushAqua(IntPtr window)
+    async Task PushAqua(IntPtr window, View selected)
     {
         if (aqua == null)
         {
@@ -33,9 +33,9 @@ sealed partial class Controller
             aqua = AquaVoice.Prepare();
             var focused = AutomationElement.FocusedElement;
             if (focused == null || focused.Current.IsPassword) throw new Exception(L.Get("AquaFocus"));
-            if (Target(owner) != null)
+            if (selected != null || Target(owner) != null)
             {
-                session = new View(owner);
+                session = selected ?? new View(owner);
                 if (!session.edit.Current.HasKeyboardFocus) throw new Exception(L.Get("AquaFocus"));
                 before = session.Text();
             }

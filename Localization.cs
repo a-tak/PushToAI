@@ -35,6 +35,27 @@ internal static class L
         key.SetValue("Language", Choices[index]);
         Index = index;
     }
+    internal static readonly string[] Destinations = ["", "Claude", "Codex"];
+    internal static string Destination
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(Settings);
+                var value = key?.GetValue("Destination") ?? "";
+                if (value is string name && Array.IndexOf(Destinations, name) >= 0) return name;
+            }
+            catch { }
+            // Never silently route to the foreground if a saved choice cannot be read.
+            return null;
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(Settings);
+            key.SetValue("Destination", value);
+        }
+    }
     static bool UsesAqua(object value) => value is "Aqua";
 
     internal static bool Aqua
@@ -52,6 +73,23 @@ internal static class L
         {
             using var key = Registry.CurrentUser.CreateSubKey(Settings);
             key.SetValue("Engine", value ? "Aqua" : "Native");
+        }
+    }
+    internal static bool PcPriority
+    {
+        get
+        {
+            try
+            {
+                using var key = Registry.CurrentUser.OpenSubKey(Settings);
+                return key?.GetValue("PcPriority") is 1;
+            }
+            catch { return false; }
+        }
+        set
+        {
+            using var key = Registry.CurrentUser.CreateSubKey(Settings);
+            key.SetValue("PcPriority", value ? 1 : 0, RegistryValueKind.DWord);
         }
     }
     internal static bool AutoSend

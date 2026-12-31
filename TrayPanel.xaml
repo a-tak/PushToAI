@@ -40,6 +40,14 @@
    <StackPanel Orientation="Horizontal"><TextBlock x:Name="PauseGlyph" Style="{StaticResource Glyph}" Text="&#xE769;"/><TextBlock x:Name="PauseText"/></StackPanel>
   </Button>
   <DockPanel Margin="16,6,14,8">
+   <TextBlock x:Name="DestinationLabel" VerticalAlignment="Center"/>
+   <ComboBox x:Name="Destinations" HorizontalAlignment="Right" MinWidth="154" SelectionChanged="OnDestination">
+    <ComboBoxItem x:Name="ForegroundChoice"/>
+    <ComboBoxItem Content="Claude"/>
+    <ComboBoxItem Content="Codex"/>
+   </ComboBox>
+  </DockPanel>
+  <DockPanel Margin="16,6,14,8">
    <TextBlock x:Name="EngineLabel" VerticalAlignment="Center"/>
    <ComboBox x:Name="Engines" HorizontalAlignment="Right" MinWidth="154" SelectionChanged="OnEngine">
     <ComboBoxItem x:Name="Native"/>
@@ -47,6 +55,8 @@
    </ComboBox>
   </DockPanel>
   <CheckBox x:Name="AutoSend" FontSize="15" Margin="16,3,8,0" MinHeight="40" Checked="OnAutoSend" Unchecked="OnAutoSend"/>
+  <CheckBox x:Name="Priority" FontSize="15" Margin="16,3,8,0" MinHeight="40"/>
+  <TextBlock x:Name="PriorityHint" Margin="48,0,12,6" FontSize="12" Opacity="0.8" TextWrapping="Wrap"/>
   <CheckBox x:Name="Suppress" FontSize="15" Margin="16,3,8,5" MinHeight="40"/>
   <CheckBox x:Name="Startup" FontSize="15" Margin="16,0,8,5" MinHeight="40" Checked="OnStartup" Unchecked="OnStartup"/>
   <DockPanel Margin="16,4,14,8">
