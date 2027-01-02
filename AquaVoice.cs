@@ -26,7 +26,7 @@ internal sealed class AquaVoice
         if (processes.Length == 0) throw new Exception(L.Get("AquaMissing"));
         var shortcuts = ReadShortcuts();
         try { return new AquaVoice { shortcuts = shortcuts, offset = new FileInfo(Log).Length }; }
-        catch { throw new Exception(L.Get("AquaLog")); }
+        catch (Exception ex) { Diagnostics.Write($"aqua.log_open_failed {ex.GetType().Name}"); throw new Exception(L.Get("AquaLog")); }
     }
 
     AquaShortcuts shortcuts;
@@ -40,13 +40,20 @@ internal sealed class AquaVoice
         catch { throw new Exception(L.Get("AquaKeys")); }
     }
 
+    void Invalidate(string reason)
+    {
+        Invalid = true;
+        Diagnostics.Write($"aqua.invalid reason={reason}");
+    }
+
     internal void Poll()
     {
         if (Invalid || Pasted) return;
         try
         {
             using var f = new FileStream(Log, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete);
-            if (f.Length < offset || f.Length - offset > 262144) { Invalid = true; return; }
+            if (f.Length < offset) { Invalidate("log_truncated"); return; }
+            if (f.Length - offset > 262144) { Invalidate("log_gap"); return; }
             if (f.Length == offset) return;
             f.Position = offset;
             byte[] data = new byte[(int)(f.Length - offset)];
@@ -54,17 +61,17 @@ internal sealed class AquaVoice
             offset = f.Position;
             string[] lines = (partial + Encoding.UTF8.GetString(data)).Split('\n');
             partial = lines[^1];
-            if (partial.Length > 32768) { Invalid = true; return; }
+            if (partial.Length > 32768) { Invalidate("line_too_long"); return; }
             for (int i = 0; i < lines.Length - 1; i++) Observe(lines[i]);
         }
-        catch { Invalid = true; }
+        catch (Exception ex) { Invalidate("log_read_" + ex.GetType().Name); }
     }
     void Observe(string line)
     {
         if (line.Contains("(DictationOrchestrator)"))
         {
-            if (line.Contains("dictation.start_accepted")) { if (Started) Invalid = true; Started = true; }
-            if (line.Contains("dictation.completed")) { if (!Stopping || !Started) Invalid = true; Completed = true; }
+            if (line.Contains("dictation.start_accepted")) { if (Started) Invalidate("duplicate_start"); Started = true; }
+            if (line.Contains("dictation.completed")) { if (!Stopping || !Started) Invalidate("unexpected_completion"); Completed = true; }
         }
         if (line.Contains("(IPCFloating)") && line.Contains("PASTE_ACK received") && Completed && !Invalid) Pasted = true;
     }

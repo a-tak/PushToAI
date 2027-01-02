@@ -37,7 +37,7 @@ Auto-send is restricted to the supported Codex and Claude Desktop chat editors. 
 
 Combine left or right Ctrl, Alt, Shift or Windows keys with one letter, digit, Space or F1–F24. Modifiers alone or a single function key also work. PushToAI rejects Enter, bare letters, digits or Space, and missing or identical bindings. If you change shortcuts during recording, stop manually in Aqua Voice.
 
-PushToAI checks Aqua's local hotkey configuration in `%APPDATA%\Aqua Voice\settings.json` and monitors new recording and paste events in `%APPDATA%\Aqua Voice\logs\main.log`. It does not retain the log or use the clipboard. These markers are version-dependent. If confirmation is missing, check the draft before sending manually. Aqua Voice controls how your audio and text are processed.
+PushToAI checks Aqua's local hotkey configuration in `%APPDATA%\Aqua Voice\settings.json` and monitors new recording and paste events in `%APPDATA%\Aqua Voice\logs\main.log`. It does not copy the Aqua log or use the clipboard. PushToAI records start and stop requests and cancellation reasons in `%LOCALAPPDATA%\PushToAI\logs\PushToAI.log` (about 1 MiB plus one backup). It excludes audio, transcripts and draft text. These markers are version-dependent. If confirmation is missing, check the draft before sending manually. Aqua Voice controls how your audio and text are processed.
 
 ## Tray controls
 
@@ -53,7 +53,7 @@ PushToAI checks Aqua's local hotkey configuration in `%APPDATA%\Aqua Voice\setti
 
 Requires Windows 11 x64 and Shokz Loop120 (USB 3511:2F06). App default and auto-send require the WindowsApps builds of Codex or Claude Desktop. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. With OpenComm2 UC and Loop120, the round button started and stopped Aqua Voice dictation and the transcript was pasted successfully. Live sending and English target app UIs have not been verified.
 
-Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after five minutes. Avoid calls and other headset controls during dictation because telephony signals may overlap.
+Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after 30 minutes for Aqua Voice and five minutes for native dictation. Avoid calls and other headset controls during dictation because telephony signals may overlap.
 
 ## Privacy and settings
 

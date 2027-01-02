@@ -29,6 +29,12 @@ internal static class L
     internal static int Index { get; private set; } = ReadLanguage();
     static string Resolve(int index, string system) => index == 0 ? (system == "ja" ? "ja" : "en") : Choices[index];
     internal static string Get(string id) => Messages[id][Resolve(Index, CultureInfo.CurrentUICulture.TwoLetterISOLanguageName)];
+    internal static string StatusKey(string message)
+    {
+        foreach (var pair in Messages)
+            if (pair.Value.ContainsValue(message)) return pair.Key;
+        return "unknown";
+    }
     internal static void Select(int index)
     {
         using var key = Registry.CurrentUser.CreateSubKey(Settings);

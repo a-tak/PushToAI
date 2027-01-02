@@ -229,9 +229,21 @@ sealed partial class Controller
     {
         armed = false; aqua = null; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
     }
+    string CancellationReason(IntPtr window)
+    {
+        if (paused) return "paused";
+        if (ending) return "exiting";
+        if (!connected || !phone) return "disconnected";
+        if (owner != window) return "window_changed";
+        return DateTime.UtcNow > until ? "timeout" : null;
+    }
     void Guard()
     {
-        if (paused || ending || !connected || !phone || owner != Foreground() || DateTime.UtcNow > until) throw new Exception(L.Get("ChangedTarget"));
+        if (CancellationReason(Foreground()) is string reason)
+        {
+            if (until != DateTime.MinValue) Diagnostics.Write($"cancel reason={reason}");
+            throw new Exception(L.Get("ChangedTarget"));
+        }
     }
     void InvokeButton(E b)
     {
@@ -352,7 +364,11 @@ sealed partial class Controller
             }
             throw new Exception(L.Get("Timeout"));
         }
-        catch (Exception ex) { Reset(ex.GetType() == typeof(Exception) ? ex.Message : L.Get("ChangedScreen"), true); }
+        catch (Exception ex)
+        {
+            Diagnostics.Write($"error type={ex.GetType().Name} status={L.StatusKey(ex.Message)}");
+            Reset(ex.GetType() == typeof(Exception) ? ex.Message : L.Get("ChangedScreen"), true);
+        }
         finally { busy = false; }
     }
     void Tick()
@@ -362,8 +378,9 @@ sealed partial class Controller
         bool want = connected && !paused && (app != null || panel.UseAqua) && panel.Suppress.IsChecked == true;
         if (registered && !want) { UnregisterHotKey(Handle, 91); registered = false; }
         if (want && !registered) registered = RegisterHotKey(Handle, 91, 0, 179);
-        if (Active && (h != owner || paused || !connected || !phone || DateTime.UtcNow > until))
+        if (Active && until != DateTime.MinValue && CancellationReason(h) is string reason)
         {
+            Diagnostics.Write($"cancel reason={reason} aqua={aqua != null} stopping={aqua?.Stopping}");
             until = DateTime.MinValue;
             if (!busy) Reset(L.Get("Cancelled"), true);
         }
@@ -419,7 +436,7 @@ sealed partial class Controller
                 !PhonePress(call, 3, false, true) || !PhonePress(call, 3, true, true) ||
                 PhonePress(call, 2, true, false) || PhonePress([2, 1, 0], 3, true, true) ||
                 PhonePress([1, 1, 0], 3, true, false)) Environment.Exit(11);
-            CheckDestination(); CheckAquaTargets(); AquaVoice.Check(); L.Check(); Console.WriteLine("PASS"); return;
+            CheckDestination(); CheckAquaTargets(); Diagnostics.Check(); L.Check(); Console.WriteLine("PASS"); return;
         }
         if (args.Contains("--inspect")) { Inspect(); return; }
         bool fresh;
@@ -427,6 +444,7 @@ sealed partial class Controller
         using (var single = new Mutex(true, "Local\\LoopVoice.Shokz.3511", out fresh))
         {
             if (!fresh) return;
+            Diagnostics.Write("startup");
             var app = new App { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown }; var controller = new Controller();
             if (args.Contains("--menu"))
             {

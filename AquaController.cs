@@ -6,6 +6,8 @@ namespace PushToAI;
 
 sealed partial class Controller
 {
+    static readonly TimeSpan AquaRecordingLimit = TimeSpan.FromMinutes(30);
+    static DateTime AquaDeadline(DateTime start) => start + AquaRecordingLimit;
     AquaVoice aqua;
     bool Active => session != null || aqua != null;
 
@@ -14,6 +16,9 @@ sealed partial class Controller
 
     static void CheckAquaTargets()
     {
+        var start = DateTime.UtcNow;
+        var deadline = AquaDeadline(start);
+        if (start.AddMinutes(7) > deadline || deadline != start.AddMinutes(30)) Environment.Exit(12);
         foreach (var app in new[] { "Claude", "Codex", "Other", null })
         {
             for (int flags = 0; flags < 32; flags++)
@@ -29,7 +34,8 @@ sealed partial class Controller
         if (aqua == null)
         {
             owner = window;
-            until = DateTime.UtcNow.AddMinutes(5);
+            until = AquaDeadline(DateTime.UtcNow);
+            Diagnostics.Write($"aqua.start_requested limit_minutes={AquaRecordingLimit.TotalMinutes}");
             aqua = AquaVoice.Prepare();
             var focused = AutomationElement.FocusedElement;
             if (focused == null || focused.Current.IsPassword) throw new Exception(L.Get("AquaFocus"));
@@ -50,12 +56,14 @@ sealed partial class Controller
                 if (aqua.Invalid || aqua.Completed) break;
                 if (aqua.Started)
                 {
+                    Diagnostics.Write("aqua.recording");
                     armed = true;
                     tray.Icon = recording;
                     Note("Aqua Voice" + L.Get("Recording"), false);
                     return;
                 }
             }
+            if (!aqua.Invalid) Diagnostics.Write("aqua.start_unconfirmed");
             throw new Exception(L.Get("AquaLog"));
         }
 
@@ -64,9 +72,11 @@ sealed partial class Controller
         aqua.Poll();
         if (!aqua.Started || aqua.Invalid || aqua.Completed) throw new Exception(L.Get("AquaLog"));
         aqua.Press(true, Guard);
+        Diagnostics.Write("aqua.stop_requested");
         // No chat view is created for other apps. Never send Enter or click a button there.
         if (session == null || (!dry && !L.AutoSend))
         {
+            Diagnostics.Write("aqua.draft_without_wait");
             Reset("Aqua Voice" + L.Get("KeepDraft"), false);
             return;
         }
@@ -91,13 +101,16 @@ sealed partial class Controller
                 throw new Exception(L.Get("Chat"));
             if (!AllowAquaSend(current.app, dry, L.AutoSend, aqua.Pasted, current.edit.Current.HasKeyboardFocus, Changed(before, text)))
             {
+                Diagnostics.Write("aqua.draft_confirmed");
                 Reset(current.app + L.Get(dry ? "DrySuccess" : "KeepDraft"), false);
                 return;
             }
             InvokeButton(current.Send());
+            Diagnostics.Write("aqua.send_requested");
             Reset(current.app + L.Get("Requested"), false);
             return;
         }
+        Diagnostics.Write($"aqua.transcription_timeout completed={aqua.Completed} pasted={aqua.Pasted}");
         throw new Exception(L.Get("Timeout"));
     }
 }
