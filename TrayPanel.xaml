@@ -30,7 +30,10 @@
     <TextBlock FontFamily="Segoe Fluent Icons" Text="&#xE720;" FontSize="21" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
    </Border>
    <StackPanel Grid.Column="1" Margin="12,0,0,0">
-    <TextBlock Text="PushToAI" FontSize="18" FontWeight="SemiBold"/>
+    <StackPanel Orientation="Horizontal">
+     <TextBlock Text="PushToAI" FontSize="18" FontWeight="SemiBold"/>
+     <TextBlock x:Name="VersionLabel" Margin="8,0,0,2" VerticalAlignment="Bottom" FontSize="13" Opacity="0.75"/>
+    </StackPanel>
     <TextBlock x:Name="Status" FontSize="14" Opacity="0.8" TextWrapping="Wrap"/>
    </StackPanel>
   </Grid>

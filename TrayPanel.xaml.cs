@@ -18,6 +18,7 @@ public partial class TrayPanel : Window
     public TrayPanel()
     {
         InitializeComponent();
+        VersionLabel.Text = "v" + typeof(TrayPanel).Assembly.GetName().Version.ToString(3);
         Closing += (_, e) =>
         {
             if (!Application.Current.Dispatcher.HasShutdownStarted && !CanExit) { e.Cancel = true; Hide(); }
