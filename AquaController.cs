@@ -9,6 +9,39 @@ sealed partial class Controller
     static readonly TimeSpan AquaRecordingLimit = TimeSpan.FromMinutes(30);
     static DateTime AquaDeadline(DateTime start) => start + AquaRecordingLimit;
     AquaVoice aqua;
+    string aquaDraft;
+    static bool CanSwitchWindow(bool usingAqua, bool chat, bool stopping) => usingAqua && chat && !stopping;
+
+    bool RecordingCancelled() => CancellationReason(owner, allowSwitch: true) != null;
+
+    static bool MatchesDraft(ChatIdentity original, ChatIdentity current, string draft, string text) =>
+        original == current && draft == text;
+
+    async Task<bool> ReturnToChat(IntPtr current)
+    {
+        try
+        {
+            if (current != owner || !session.edit.Current.HasKeyboardFocus)
+            {
+                Diagnostics.Write("aqua.return_requested");
+                await FocusChat(current, owner, session.app, RecordingCancelled, session);
+            }
+            var chat = Read();
+            if (chat.edit == null || chat.edit.Current.IsPassword || !chat.edit.Current.HasKeyboardFocus ||
+                !MatchesDraft(session.Identity, chat.Identity, aquaDraft, chat.RawText()) || chat.root.Current.Name != session.title)
+                throw new Exception(L.Get("Chat"));
+            Guard();
+            Diagnostics.Write("aqua.chat_verified");
+            return true;
+        }
+        catch (Exception ex) when (!RecordingCancelled())
+        {
+            // Aqua is still recording. A retry must stop this recording, never start another.
+            Diagnostics.Write($"aqua.return_failed type={ex.GetType().Name} status={L.StatusKey(ex.Message)}");
+            Note(L.Get("ReturnToChat"), true);
+            return false;
+        }
+    }
     bool Active => session != null || aqua != null;
 
     static bool AllowAquaSend(string app, bool tested, bool enabled, bool pasted, bool focused, bool changed)
@@ -16,6 +49,15 @@ sealed partial class Controller
 
     static void CheckAquaTargets()
     {
+        for (int mask = 0; mask < 8; mask++)
+            if (CanSwitchWindow((mask & 1) != 0, (mask & 2) != 0, (mask & 4) != 0) != (mask == 3))
+                Environment.Exit(13);
+        var chat = new ChatIdentity(1, 12, "Codex", "A", "editor");
+        if (!MatchesDraft(chat, chat, "", "") || MatchesDraft(chat, chat, "draft", "draft "))
+            Environment.Exit(15);
+        foreach (var other in new[] { chat with { Window = 2 }, chat with { ProcessId = 13 },
+            chat with { App = "Claude" }, chat with { Title = "B" }, chat with { Editor = "other" } })
+            if (MatchesDraft(chat, other, "", "")) Environment.Exit(16);
         var start = DateTime.UtcNow;
         var deadline = AquaDeadline(start);
         if (start.AddMinutes(7) > deadline || deadline != start.AddMinutes(30)) Environment.Exit(12);
@@ -43,7 +85,8 @@ sealed partial class Controller
             {
                 session = selected ?? new View(owner);
                 if (!session.edit.Current.HasKeyboardFocus) throw new Exception(L.Get("AquaFocus"));
-                before = session.Text();
+                aquaDraft = session.RawText();
+                before = aquaDraft.Trim();
             }
             Guard();
             aqua.Press(false, Guard);
@@ -51,7 +94,8 @@ sealed partial class Controller
             for (int i = 0; i < 36; i++)
             {
                 await Task.Delay(120);
-                Guard();
+                if (session == null) Guard();
+                else if (RecordingCancelled()) throw new Exception(L.Get("ChangedTarget"));
                 aqua.Poll();
                 if (aqua.Invalid || aqua.Completed) break;
                 if (aqua.Started)
@@ -67,6 +111,7 @@ sealed partial class Controller
             throw new Exception(L.Get("AquaLog"));
         }
 
+        if (session != null && !await ReturnToChat(window)) return;
         armed = false;
         Guard();
         aqua.Poll();

@@ -142,8 +142,10 @@ sealed partial class Controller
             if (tel) phone = false; else connected = false; Thread.Sleep(1600);
         }
     }
+    readonly record struct ChatIdentity(IntPtr Window, int ProcessId, string App, string Title, string Editor);
     class View
     {
+        public readonly ChatIdentity Identity;
         public E edit, root; public string title, id, app;
         public E[] buttons;
         public System.Windows.Rect rect; public View(IntPtr h, View start = null)
@@ -158,19 +160,21 @@ sealed partial class Controller
                 edit = edits[0]; id = String.Join(".", edit.GetRuntimeId());
                 rect = edit.Current.BoundingRectangle;
             }
+            Identity = new(h, root.Current.ProcessId, app, title, id);
             buttons = root.FindAll(TreeScope.Descendants, new PropertyCondition(E.ControlTypeProperty, T.Button)).Cast<E>().Where(x =>
             {
                 var c = x.Current; var r = c.BoundingRectangle;
                 return !c.IsOffscreen && r.Width > 0 && r.Left > rect.Left - 200 && r.Left < rect.Right + 230 && r.Top >= rect.Top - 240 && r.Top < rect.Bottom + 210;
             }).ToArray();
         }
-        public string Text()
+        public string RawText()
         {
             object obj;
-            if (edit.TryGetCurrentPattern(ValuePattern.Pattern, out obj)) return ((ValuePattern)obj).Current.Value.Trim();
-            if (edit.TryGetCurrentPattern(TextPattern.Pattern, out obj)) return ((TextPattern)obj).DocumentRange.GetText(-1).Trim();
+            if (edit.TryGetCurrentPattern(ValuePattern.Pattern, out obj)) return ((ValuePattern)obj).Current.Value;
+            if (edit.TryGetCurrentPattern(TextPattern.Pattern, out obj)) return ((TextPattern)obj).DocumentRange.GetText(-1);
             throw new Exception(L.Get("Unreadable"));
         }
+        public string Text() => RawText().Trim();
         public E Find(params string[] names)
         {
             var a = buttons.Where(x => x.Current.IsEnabled && names.Contains(x.Current.Name.Trim(), StringComparer.OrdinalIgnoreCase)).ToArray();
@@ -178,7 +182,7 @@ sealed partial class Controller
         }
         public E Mic() { return Find("音声入力", "Dictate", "Dictation", "Voice input", "Start dictation", "Start voice input"); }
         public E Send() { return Find("送信", "メッセージを送信", "メッセージを送信する", "Send", "Send message"); }
-        public bool Same(View v) { return v.id == id && v.title == title && app == v.app; }
+        public bool Same(View v) => Identity == v.Identity;
     }
     static void Inspect()
     {
@@ -227,14 +231,14 @@ sealed partial class Controller
     }
     void Reset(string s, bool warn)
     {
-        armed = false; aqua = null; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
+        armed = false; aquaDraft = null; aqua = null; before = null; session = null; owner = IntPtr.Zero; tray.Icon = paused ? pausedIcon : idle; Note(s, warn);
     }
-    string CancellationReason(IntPtr window)
+    string CancellationReason(IntPtr window, bool allowSwitch = false)
     {
         if (paused) return "paused";
         if (ending) return "exiting";
         if (!connected || !phone) return "disconnected";
-        if (owner != window) return "window_changed";
+        if (!allowSwitch && owner != window) return "window_changed";
         return DateTime.UtcNow > until ? "timeout" : null;
     }
     void Guard()
@@ -378,7 +382,8 @@ sealed partial class Controller
         bool want = connected && !paused && (app != null || panel.UseAqua) && panel.Suppress.IsChecked == true;
         if (registered && !want) { UnregisterHotKey(Handle, 91); registered = false; }
         if (want && !registered) registered = RegisterHotKey(Handle, 91, 0, 179);
-        if (Active && until != DateTime.MinValue && CancellationReason(h) is string reason)
+        bool allowSwitch = CanSwitchWindow(aqua != null, session != null, aqua?.Stopping == true);
+        if (Active && until != DateTime.MinValue && CancellationReason(h, allowSwitch) is string reason)
         {
             Diagnostics.Write($"cancel reason={reason} aqua={aqua != null} stopping={aqua?.Stopping}");
             until = DateTime.MinValue;

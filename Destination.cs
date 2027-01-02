@@ -46,8 +46,22 @@ sealed partial class Controller
         }, IntPtr.Zero)) throw new Exception(app + L.Get("ActivationFailed"));
         var window = ChooseWindow(current, matches);
         if (window == IntPtr.Zero) throw new Exception(app + L.Get(matches.Count == 0 ? "OpenTarget" : "ManyTargets"));
+        return await FocusChat(current, window, app, cancelled);
+    }
+
+    // On stop, never choose a replacement window, even if it is the only match.
+    static async Task<(IntPtr, View)> FocusChat(IntPtr current, IntPtr window, string app,
+        Func<bool> cancelled, View expected = null)
+    {
+        View CheckedView()
+        {
+            var view = new View(window);
+            if (view.app != app || view.edit.Current.IsPassword || (expected != null && !expected.Same(view)))
+                throw new Exception(L.Get("Chat"));
+            return view;
+        }
         var failed = new Exception(app + L.Get("ActivationFailed"));
-        if (current != Foreground() || Target(window) != app) throw failed;
+        if (cancelled() || current != Foreground() || !IsWindowVisible(window) || Target(window) != app) throw failed;
         const int SW_RESTORE = 9;
         if (IsIconic(window)) ShowWindowAsync(window, SW_RESTORE);
         if (current != window) SetForegroundWindow(window);
@@ -60,7 +74,7 @@ sealed partial class Controller
                 throw new Exception(L.Get("ChangedTarget"));
             if (candidate == null && i >= 2 && front == current && !IsIconic(window) && Target(window) == app)
             {
-                candidate = new View(window);
+                candidate = CheckedView();
                 if (Foreground() == window) break;
                 if (cancelled() || Foreground() != current || candidate.app != app || candidate.edit.Current.IsPassword)
                     throw new Exception(L.Get("ChangedTarget"));
@@ -76,7 +90,7 @@ sealed partial class Controller
             if (IsIconic(window) || Foreground() != window) throw new Exception(app + L.Get("ForegroundFailed"));
         }
         Verify();
-        var chat = new View(window);
+        var chat = CheckedView();
         Verify();
         if (candidate != null && !candidate.Same(chat)) throw new Exception(L.Get("Chat"));
         if (chat.app != app || chat.edit.Current.IsPassword) throw failed;
@@ -86,7 +100,7 @@ sealed partial class Controller
         {
             if (attempt > 0)
             {
-                var refreshed = new View(window);
+                var refreshed = CheckedView();
                 Verify();
                 if (!chat.Same(refreshed)) throw new Exception(L.Get("Chat"));
                 chat = refreshed;

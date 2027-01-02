@@ -73,7 +73,11 @@ internal sealed class AquaVoice
             if (line.Contains("dictation.start_accepted")) { if (Started) Invalidate("duplicate_start"); Started = true; }
             if (line.Contains("dictation.completed")) { if (!Stopping || !Started) Invalidate("unexpected_completion"); Completed = true; }
         }
-        if (line.Contains("(IPCFloating)") && line.Contains("PASTE_ACK received") && Completed && !Invalid) Pasted = true;
+        if (line.Contains("(IPCFloating)") && line.Contains("PASTE_ACK received") && Completed && !Invalid)
+        {
+            if (line.Contains("success: true")) Pasted = true;
+            else Invalidate("paste_unconfirmed");
+        }
     }
 
     internal void Press(bool stop, Action guard)
@@ -86,12 +90,15 @@ internal sealed class AquaVoice
     internal static void Check()
     {
         AquaShortcuts.Check();
-        const string start = "(DictationOrchestrator) dictation.start_accepted", end = "(DictationOrchestrator) dictation.completed", paste = "(IPCFloating) PASTE_ACK received";
+        const string start = "(DictationOrchestrator) dictation.start_accepted", end = "(DictationOrchestrator) dictation.completed", paste = "(IPCFloating) PASTE_ACK received { success: true }";
         var a = new AquaVoice();
         a.Observe(start); a.Observe(paste);
         if (!a.Started || a.Pasted) Environment.Exit(5);
         a.Stopping = true; a.Observe(end); a.Observe(paste);
         if (!a.Pasted || a.Invalid) Environment.Exit(6);
+        var failed = new AquaVoice { Stopping = true };
+        failed.Observe(start); failed.Observe(end); failed.Observe(paste.Replace("true", "false"));
+        if (failed.Pasted || !failed.Invalid) Environment.Exit(14);
         var b = new AquaVoice(); b.Observe(start); b.Observe(end); b.Observe(paste);
         if (!b.Invalid || b.Pasted) Environment.Exit(7);
     }

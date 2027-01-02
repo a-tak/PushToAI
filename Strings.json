@@ -207,6 +207,10 @@
     "ja": "修飾キーとショートカットに使うキーを離してください",
     "en": "Release modifier and shortcut keys."
   },
+  "ReturnToChat": {
+    "ja": "録音中です。元の会話と下書きを確認し、もう一度押してください",
+    "en": "Still recording. Check the original chat and draft, then press again."
+  },
   "AquaFocus": {
     "ja": "チャット入力欄をクリックしてください",
     "en": "Click the chat input first."

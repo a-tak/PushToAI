@@ -16,7 +16,7 @@ Use the round button on a Shokz OpenComm2 UC to dictate into the foreground Code
 
 Select **Claude** or **Codex** under **Destination** in the tray and leave the desired chat open. The first press brings the app forward, restores a minimized window and focuses the chat editor before recording. Both engines use this saved preference. **Active app** (default) keeps the current window.
 
-The choice applies to the app. Check the open conversation and draft first. If multiple windows match, bring the desired one to the front. If the app is closed or focus cannot be confirmed, recording will not start. Keep the chat in front until transcription finishes.
+The choice applies to the app. Check the open conversation and draft first. If multiple windows match, bring the desired one to the front. If the app is closed or focus cannot be confirmed, recording will not start. Keep the chat in front after pressing stop until transcription finishes.
 
 ## PC priority mode
 
@@ -33,7 +33,7 @@ On first launch, **Dictation** is set to **App default**, even if Aqua Voice is 
 - **App default** operates the microphone and stop buttons in Codex or Claude Desktop directly. Changing either app’s dictation shortcut requires no setup in PushToAI.
 - **Aqua Voice** uses [Aqua Voice for Windows](https://aquavoice.com/guide/getting-started-windows). Start Aqua Voice first. PushToAI detects its shortcuts automatically. Click the input field before pressing the headset button. In other apps, text is inserted at the cursor and PushToAI never sends it. In Claude and Codex, use the chat editor. Check the cursor location before appending to a draft.
 
-Auto-send is restricted to the supported Codex and Claude Desktop chat editors. No Enter key is sent. Keep focus on the same field throughout recording and transcription. If interrupted, check Aqua's indicator and finish manually with your activation shortcut. Do not start a second dictation or a meeting during recording.
+Auto-send is restricted to the supported Codex and Claude Desktop chat editors. No Enter key is sent. In Codex and Claude Desktop, you can switch windows while recording with Aqua Voice. Pressing stop restores the original window and checks its title, editor and draft before stopping. If this fails, recording continues. Check the original chat and draft and press again. In other apps, keep focus on the same field throughout recording and transcription. If interrupted, check Aqua's indicator and finish manually with your activation shortcut. Do not start a second dictation or a meeting during recording.
 
 Combine left or right Ctrl, Alt, Shift or Windows keys with one letter, digit, Space or F1–F24. Modifiers alone or a single function key also work. PushToAI rejects Enter, bare letters, digits or Space, and missing or identical bindings. If you change shortcuts during recording, stop manually in Aqua Voice.
 
@@ -53,7 +53,7 @@ PushToAI checks Aqua's local hotkey configuration in `%APPDATA%\Aqua Voice\setti
 
 Requires Windows 11 x64 and Shokz Loop120 (USB 3511:2F06). App default and auto-send require the WindowsApps builds of Codex or Claude Desktop. Direct Bluetooth pairing is unsupported. Japanese and English control names are recognized. With OpenComm2 UC and Loop120, the round button started and stopped Aqua Voice dictation and the transcript was pasted successfully. Live sending and English target app UIs have not been verified.
 
-Do not edit the draft, change chats, open the tray or switch apps while dictating. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after 30 minutes for Aqua Voice and five minutes for native dictation. Avoid calls and other headset controls during dictation because telephony signals may overlap.
+Do not edit the draft or change conversations while dictating. With native dictation, keep the chat in front throughout. PushToAI checks window and editor identity, but cannot detect every navigation. It checks for changed text and an enabled send button, waits up to 45 seconds for transcription and does not retry sending. Recording monitoring expires after 30 minutes for Aqua Voice and five minutes for native dictation. Avoid calls and other headset controls during dictation because telephony signals may overlap.
 
 ## Privacy and settings
 
